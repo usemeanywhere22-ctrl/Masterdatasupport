@@ -1,0 +1,704 @@
+﻿@page
+@model Master_Data_Support.Pages.MainBarcodeModel
+@{
+    ViewData["Title"] = "Main Barcode Service - Master Data Support";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Main Barcode Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 8px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+            .nav-link.active {
+                background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+                color: white;
+            }
+
+            .nav-link:not(.active) {
+                color: #4a5568;
+                background: #f7fafc;
+            }
+
+                .nav-link:not(.active):hover {
+                    background: #e2e8f0;
+                }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .page-header p {
+                opacity: 0.95;
+            }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            background: #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+            .upload-area:hover {
+                border-color: #48bb78;
+                background: #f0fdf4;
+            }
+
+            .upload-area i {
+                font-size: 3rem;
+                color: #48bb78;
+                margin-bottom: 1rem;
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                color: #2d3748;
+            }
+
+            .form-group input, .form-group select {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+            }
+
+                .form-group input:focus, .form-group select:focus {
+                    outline: none;
+                    border-color: #48bb78;
+                    box-shadow: 0 0 0 3px rgba(72,187,120,0.1);
+                }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+            .generate-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(72,187,120,0.3);
+            }
+
+        .barcode-result {
+            background: #f7fafc;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .barcode-item {
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid #48bb78;
+        }
+
+        .barcode-info {
+            flex: 1;
+        }
+
+            .barcode-info strong {
+                color: #2d3748;
+            }
+
+        .download-single-btn {
+            background: #4299e1;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .download-single-btn:hover {
+                background: #3182ce;
+            }
+
+        .file-info {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 1rem;
+            color: white;
+            text-decoration: none;
+        }
+
+            .back-home:hover {
+                text-decoration: underline;
+            }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            position: sticky;
+            top: 80px;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .info-box {
+            background: #e6f2ff;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #48bb78;
+        }
+
+            .info-box i {
+                color: #48bb78;
+                margin-right: 0.5rem;
+            }
+
+        .example-box {
+            background: #fef5e7;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            border-left: 4px solid #ed8936;
+        }
+
+            .example-box code {
+                background: #fff;
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-family: monospace;
+            }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+            .preview-table th, .preview-table td {
+                border: 1px solid #e2e8f0;
+                padding: 8px;
+                text-align: left;
+            }
+
+            .preview-table th {
+                background: #f7fafc;
+                font-weight: 600;
+            }
+
+        .download-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-excel {
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-excel:hover {
+                background: #38a169;
+                transform: translateY(-2px);
+            }
+
+        .btn-zip {
+            background: #ed8936;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-zip:hover {
+                background: #dd6b20;
+                transform: translateY(-2px);
+            }
+
+        @@media (max-width: 768px) {
+            .barcode-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .download-single-btn {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-database"></i> Master Data Support</div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/ZM-Barcode" class="nav-link">ZM Barcode</a>
+            <a href="/Main-Barcode" class="nav-link active">Main Barcode</a>
+            <a href="/Barcode-Check" class="nav-link">Barcode Check</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-barcode"></i> Main Barcode Service</h1>
+            <p>Generate barcodes with fixed prefix <strong style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 20px;">280000</strong> + 6-digit article + check digit</p>
+        </div>
+
+        <div class="form-card">
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>Main Barcode Format:</strong> <code>280000 + Article (6 digits) + Check Digit (calculated)</code> = 13-digit barcode
+            </div>
+
+            <!-- Excel Upload Section -->
+            <div class="upload-area" id="mainUploadArea">
+                <i class="fas fa-file-excel"></i>
+                <h4>Upload Excel File for Batch Processing</h4>
+                <p>Upload Excel with article numbers (Column: ARTICLE, Article, or first column)</p>
+                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: #718096;">
+                    <i class="fas fa-table"></i> Example articles: 212543, 212544, 212545...
+                </p>
+                <input type="file" id="mainExcelFile" accept=".xlsx, .xls, .csv" style="display: none;">
+                <div class="file-info" id="mainFileInfo"></div>
+                <div id="previewArea" style="display: none; margin-top: 1rem;">
+                    <h5>Preview of loaded articles:</h5>
+                    <table class="preview-table" id="previewTable">
+                        <thead><tr><th>#</th><th>Article Number</th><th>Status</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Single Entry Section -->
+            <div class="form-group">
+                <label for="mainArticle">Or Enter 6-Digit Article Number</label>
+                <input type="text" id="mainArticle" placeholder="Enter 6-digit article (e.g., 212543)" maxlength="6" />
+                <small style="color: #718096; display: block; margin-top: 5px;">Enter exactly 6 digits (0-9 only)</small>
+            </div>
+
+            <button class="generate-btn" onclick="generateMainBarcode()">
+                <i class="fas fa-cog"></i> Generate Main Barcode
+            </button>
+
+            <!-- Example Box -->
+            <div class="example-box">
+                <i class="fas fa-lightbulb"></i> <strong>Example Calculation:</strong><br>
+                Article: <code>212543</code><br>
+                Step 1: 280000 + 212543 = <code>280000212543</code> (12 digits)<br>
+                Step 2: Calculate check digit using alternating sum (1,3,1,3 pattern)<br>
+                Step 3: Check digit = <code>9</code><br>
+                Final Barcode: <code><strong>2800002125439</strong></code>
+            </div>
+
+            <div id="mainResult" class="barcode-result" style="display: none;">
+                <div class="button-group" id="downloadButtonGroup" style="display: none;">
+                    <h4><i class="fas fa-download"></i> Download Options</h4>
+                    <div class="download-buttons">
+                        <button class="btn-excel" onclick="downloadAsExcel()">
+                            <i class="fas fa-file-excel"></i> Download Excel with PNG
+                        </button>
+                        <button class="btn-zip" onclick="downloadAllPNGAsZip()">
+                            <i class="fas fa-file-archive"></i> Download All PNG as ZIP
+                        </button>
+                    </div>
+                </div>
+                <h4><i class="fas fa-check-circle"></i> Generated Main Barcodes</h4>
+                <div id="mainBarcodeList"></div>
+                <div class="progress-bar" id="mainProgressBar" style="display: none;">
+                    <div class="progress-fill" id="mainProgressFill"></div>
+                </div>
+            </div>
+        </div>
+        <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+
+    <script>
+        let mainBarcodesData = [];
+        let loadedArticles = [];
+        const PREFIX = "280000";
+
+        function calculateCheckDigit(barcodeWithoutCheck) {
+            const digits = barcodeWithoutCheck.toString().split('').map(Number);
+            let sum = 0;
+            for (let i = 0; i < digits.length; i++) {
+                if (i % 2 === 0) sum += digits[i] * 1;
+                else sum += digits[i] * 3;
+            }
+            return (10 - (sum % 10)) % 10;
+        }
+
+        function generateFullBarcode(article) {
+            const articleStr = article.toString().padStart(6, '0');
+            const barcodeWithoutCheck = PREFIX + articleStr;
+            const checkDigit = calculateCheckDigit(barcodeWithoutCheck);
+            const fullBarcode = barcodeWithoutCheck + checkDigit;
+            return {
+                article: articleStr,
+                prefix: PREFIX,
+                barcodeWithoutCheck: barcodeWithoutCheck,
+                checkDigit: checkDigit,
+                fullBarcode: fullBarcode,
+                formatted: fullBarcode
+            };
+        }
+
+        async function generateBarcodeImage(fullBarcode) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                JsBarcode(canvas, fullBarcode, {
+                    format: "code128",
+                    width: 2,
+                    height: 60,
+                    displayValue: true,
+                    fontSize: 12,
+                    margin: 10
+                });
+                resolve(canvas.toDataURL('image/png'));
+            });
+        }
+
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        resolve(jsonData);
+                    } catch (error) { reject(error); }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function extractArticlesFromExcel(data) {
+            const articles = [];
+            let startRow = 0;
+            if (data.length > 0 && data[0][0] && isNaN(parseInt(data[0][0]))) {
+                startRow = 1;
+            }
+            for (let i = startRow; i < data.length; i++) {
+                const row = data[i];
+                if (row && row.length > 0) {
+                    let article = row[0];
+                    if (article !== undefined && article !== null && article !== '') {
+                        const articleStr = article.toString().trim();
+                        if (/^\d+$/.test(articleStr)) {
+                            articles.push(articleStr);
+                        }
+                    }
+                }
+            }
+            return articles;
+        }
+
+        document.getElementById('mainUploadArea').addEventListener('click', () => document.getElementById('mainExcelFile').click());
+        document.getElementById('mainExcelFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const fileInfo = document.getElementById('mainFileInfo');
+            const previewArea = document.getElementById('previewArea');
+            const previewBody = document.querySelector('#previewTable tbody');
+
+            fileInfo.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing ${file.name}...`;
+
+            try {
+                const data = await readExcelFile(file);
+                const articles = extractArticlesFromExcel(data);
+                loadedArticles = articles;
+
+                previewBody.innerHTML = '';
+                for (let i = 0; i < Math.min(articles.length, 20); i++) {
+                    const article = articles[i];
+                    const paddedArticle = article.padStart(6, '0');
+                    previewBody.innerHTML += `<tr><td>${i + 1}</td><td>${article} → ${paddedArticle}</td><td><i class="fas fa-check-circle" style="color: #48bb78;"></i> Ready</td></tr>`;
+                }
+                if (articles.length > 20) {
+                    previewBody.innerHTML += `<tr><td colspan="3">... and ${articles.length - 20} more articles</td></tr>`;
+                }
+
+                fileInfo.innerHTML = `<i class="fas fa-check-circle"></i> Loaded ${articles.length} articles from ${file.name}`;
+                previewArea.style.display = 'block';
+                window.mainArticles = articles.map(a => a.padStart(6, '0'));
+
+                if (articles.length > 0) generateMainBarcode();
+            } catch (error) {
+                fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${error.message}`;
+            }
+        });
+
+        async function generateMainBarcode() {
+            const articleInput = document.getElementById('mainArticle').value.trim();
+            let articles = window.mainArticles || [];
+
+            if (articleInput && articles.length === 0) {
+                if (/^\d+$/.test(articleInput)) {
+                    articles = [articleInput.padStart(6, '0')];
+                } else {
+                    alert('Please enter a valid numeric article number');
+                    return;
+                }
+            }
+
+            if (articles.length === 0) {
+                alert('Please upload Excel file or enter an article number');
+                return;
+            }
+
+            const resultDiv = document.getElementById('mainResult');
+            const barcodeList = document.getElementById('mainBarcodeList');
+            const progressBar = document.getElementById('mainProgressBar');
+            const progressFill = document.getElementById('mainProgressFill');
+            const downloadGroup = document.getElementById('downloadButtonGroup');
+
+            resultDiv.style.display = 'block';
+            progressBar.style.display = 'block';
+            barcodeList.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Generating barcodes...</p>';
+            downloadGroup.style.display = 'none';
+
+            mainBarcodesData = [];
+            for (let i = 0; i < articles.length; i++) {
+                const article = articles[i];
+                const barcodeData = generateFullBarcode(article);
+                const imageData = await generateBarcodeImage(barcodeData.fullBarcode);
+
+                mainBarcodesData.push({
+                    article: barcodeData.article,
+                    originalArticle: articles[i],
+                    prefix: barcodeData.prefix,
+                    barcodeWithoutCheck: barcodeData.barcodeWithoutCheck,
+                    checkDigit: barcodeData.checkDigit,
+                    fullBarcode: barcodeData.fullBarcode,
+                    imageData: imageData,
+                    generatedDate: new Date().toLocaleString()
+                });
+                progressFill.style.width = `${((i + 1) / articles.length) * 100}%`;
+            }
+
+            barcodeList.innerHTML = '';
+            for (let i = 0; i < mainBarcodesData.length; i++) {
+                const item = mainBarcodesData[i];
+                barcodeList.innerHTML += `
+                            <div class="barcode-item">
+                                <div class="barcode-info">
+                                    <strong>Article:</strong> ${item.article}<br>
+                                    <strong>Prefix:</strong> ${item.prefix}<br>
+                                    <strong>12-Digit Base:</strong> ${item.barcodeWithoutCheck}<br>
+                                    <strong>Check Digit:</strong> <span style="background: #48bb78; color: white; padding: 2px 8px; border-radius: 20px;">${item.checkDigit}</span><br>
+                                    <strong>Full 13-Digit Barcode:</strong> <code style="font-size: 1.1rem; font-weight: bold;">${item.fullBarcode}</code>
+                                </div>
+                                <div>
+                                    <img src="${item.imageData}" alt="Barcode" style="max-width: 250px;"><br>
+                                    <button class="download-single-btn" onclick="downloadSingleBarcode('${item.imageData}', '${item.fullBarcode}')">
+                                        <i class="fas fa-download"></i> Download PNG
+                                    </button>
+                                </div>
+                            </div>`;
+            }
+            progressBar.style.display = 'none';
+            downloadGroup.style.display = 'block';
+            downloadGroup.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadSingleBarcode(imageData, barcodeValue) {
+            const link = document.createElement('a');
+            link.download = `barcode-${barcodeValue}.png`;
+            link.href = imageData;
+            link.click();
+        }
+
+        function downloadAsExcel() {
+            if (!mainBarcodesData || mainBarcodesData.length === 0) {
+                alert('No barcodes to download. Please generate barcodes first.');
+                return;
+            }
+
+            const excelData = mainBarcodesData.map(item => ({
+                'Article Number': item.article,
+                'Prefix (280000)': item.prefix,
+                '12-Digit Base (Prefix + Article)': item.barcodeWithoutCheck,
+                'Calculated Check Digit': item.checkDigit,
+                'Full 13-Digit Barcode': item.fullBarcode,
+                'PNG Image Link': `[PNG: ${item.fullBarcode}.png]`,
+                'Generated Date': item.generatedDate
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(excelData);
+            ws['!cols'] = [{ wch: 15 }, { wch: 15 }, { wch: 25 }, { wch: 18 }, { wch: 22 }, { wch: 25 }, { wch: 20 }];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Main Barcodes');
+            XLSX.writeFile(wb, `Main-Barcodes-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+
+            alert('Excel file downloaded! PNG images are available as separate downloads or ZIP file.');
+        }
+
+        async function downloadAllPNGAsZip() {
+            if (!mainBarcodesData || mainBarcodesData.length === 0) {
+                alert('No barcodes to download. Please generate barcodes first.');
+                return;
+            }
+
+            const zip = new JSZip();
+            for (let i = 0; i < mainBarcodesData.length; i++) {
+                const item = mainBarcodesData[i];
+                const base64Data = item.imageData.split(',')[1];
+                zip.file(`barcode-${item.fullBarcode}.png`, base64Data, { base64: true });
+            }
+
+            const content = await zip.generateAsync({ type: 'blob' });
+            const link = document.createElement('a');
+            link.download = `Main-Barcodes-PNG-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.zip`;
+            link.href = URL.createObjectURL(content);
+            link.click();
+            URL.revokeObjectURL(link.href);
+
+            alert(`Downloaded ${mainBarcodesData.length} PNG images as ZIP file!`);
+        }
+
+        document.getElementById('mainArticle')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateMainBarcode();
+        });
+
+        document.getElementById('mainArticle')?.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+    </script>
+</body>
+</html>

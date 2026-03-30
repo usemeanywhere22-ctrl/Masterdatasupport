@@ -1,0 +1,817 @@
+﻿@page
+@model Master_Data_Support.Pages.InquiryModel
+@{
+    ViewData["Title"] = "Inquiry & Complaint - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .inquiry-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .inquiry-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .inquiry-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+        .inquiry-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+    /* Submit Form - Only visible to Team B (Viewers) */
+    .form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        display: none;
+    }
+
+        .form-section.visible-for-viewer {
+            display: block;
+        }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+            .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+            }
+
+    .upload-area {
+        border: 2px dashed #cbd5e0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        background: #f7fafc;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #fef5e7;
+        }
+
+        .upload-area i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+    .file-list {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .file-tag {
+        background: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+    .inquiries-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .inquiry-card {
+        background: #f7fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid;
+        transition: all 0.3s ease;
+    }
+
+        .inquiry-card.pending {
+            border-left-color: #ed8936;
+        }
+
+        .inquiry-card.responded {
+            border-left-color: #48bb78;
+        }
+
+        .inquiry-card.closed {
+            border-left-color: #718096;
+        }
+
+    .inquiry-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+
+    .inquiry-id {
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .inquiry-date {
+        font-size: 0.75rem;
+        color: #718096;
+    }
+
+    .inquiry-type {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .type-inquiry {
+        background: #bee3f8;
+        color: #2c5282;
+    }
+
+    .type-complaint {
+        background: #fed7d7;
+        color: #742a2a;
+    }
+
+    .inquiry-subject {
+        font-weight: 600;
+        margin: 0.5rem 0;
+        color: #2d3748;
+    }
+
+    .inquiry-message {
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .inquiry-files {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .file-link {
+        background: #e2e8f0;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        color: #667eea;
+        transition: all 0.2s ease;
+    }
+
+        .file-link:hover {
+            background: #cbd5e0;
+        }
+
+    .inquiry-response {
+        background: #e6f2ff;
+        padding: 0.75rem;
+        border-radius: 12px;
+        margin-top: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .status-pending {
+        background: #feebc8;
+        color: #744210;
+    }
+
+    .status-responded {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .status-closed {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+
+    .response-input {
+        margin-top: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+        .response-input textarea {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+    .respond-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .respond-btn:hover {
+            background: #38a169;
+        }
+
+    .resolve-btn {
+        background: #ed8936;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .resolve-btn:hover {
+            background: #dd6b20;
+        }
+
+    .close-btn {
+        background: #718096;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 6px 16px;
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+    .no-data {
+        text-align: center;
+        padding: 2rem;
+        color: #718096;
+    }
+
+    .waiting-message {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: #fef5e7;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        color: #744210;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 1rem;
+    }
+
+    .badge-viewer {
+        background: #bee3f8;
+        color: #2c5282;
+    }
+
+    .badge-concern {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .badge-admin {
+        background: #feebc8;
+        color: #744210;
+    }
+
+    @@media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .inquiry-header-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .response-input {
+            flex-direction: column;
+        }
+
+        .respond-btn, .resolve-btn, .close-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="inquiry-wrapper">
+    <div class="inquiry-container">
+        <div class="inquiry-header">
+            <h1><i class="fas fa-question-circle"></i> Inquiry & Complaint</h1>
+            <p id="pageSubtitle"></p>
+        </div>
+
+        <!-- Submit New Inquiry/Complaint - ONLY visible to Team B (Viewers) -->
+        <div class="form-section" id="submitForm">
+            <div class="section-title">
+                <i class="fas fa-pen-alt"></i> Submit New Inquiry / Complaint
+                <span class="role-badge badge-viewer">Team B - Submit Only</span>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Type *</label>
+                    <select id="inquiryType">
+                        <option value="inquiry">📝 Inquiry (Question / Information)</option>
+                        <option value="complaint">⚠️ Complaint (Issue / Problem)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <input type="text" id="subject" placeholder="e.g., Price update issue, File not showing, etc." />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Message / Details *</label>
+                <textarea id="message" rows="4" placeholder="Please provide detailed information about your inquiry or complaint..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Attach File (Optional)</label>
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click to upload files (Max 5MB - Images, Excel, PDF)</p>
+                    <input type="file" id="fileInput" multiple accept=".jpg,.png,.pdf,.xlsx,.xls,.docx" style="display: none;">
+                    <div id="fileList" class="file-list">No files selected</div>
+                </div>
+            </div>
+            <button class="submit-btn" onclick="submitInquiry()">
+                <i class="fas fa-paper-plane"></i> Submit Inquiry / Complaint
+            </button>
+        </div>
+
+        <!-- Inquiries Section -->
+        <div class="inquiries-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> Inquiries & Complaints
+                <span id="roleIndicator" class="role-badge"></span>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="responded">Responded</button>
+                <button class="filter-btn" data-filter="closed">Closed</button>
+            </div>
+            <div id="inquiriesList"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let inquiries = [];
+    let currentFilter = 'all';
+    let currentUser = null;
+    let uploadedFiles = [];
+
+    function getCurrentUser() {
+        const storedCode = sessionStorage.getItem('userAccessCode');
+        const users = JSON.parse(localStorage.getItem('systemUsers') || '[]');
+        currentUser = users.find(u => u.code === storedCode);
+        return currentUser;
+    }
+
+    function loadInquiries() {
+        const saved = localStorage.getItem('inquiries');
+        if (saved) {
+            inquiries = JSON.parse(saved);
+        } else {
+            inquiries = [];
+            saveInquiries();
+        }
+        renderInquiries();
+    }
+
+    function saveInquiries() {
+        localStorage.setItem('inquiries', JSON.stringify(inquiries));
+    }
+
+    // File upload handling
+    function setupFileUpload() {
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        if (uploadArea && fileInput) {
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                files.forEach(file => {
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert(`File ${file.name} is too large. Maximum 5MB.`);
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (evt) {
+                        uploadedFiles.push({
+                            id: Date.now() + Math.random(),
+                            name: file.name,
+                            size: (file.size / 1024).toFixed(2) + ' KB',
+                            type: file.type,
+                            data: evt.target.result
+                        });
+                        displayFileList();
+                    };
+                    reader.readAsDataURL(file);
+                });
+                fileInput.value = '';
+            });
+        }
+    }
+
+    function displayFileList() {
+        const fileListDiv = document.getElementById('fileList');
+        if (uploadedFiles.length === 0) {
+            fileListDiv.innerHTML = '<span style="color: #718096;">No files selected</span>';
+            return;
+        }
+        fileListDiv.innerHTML = uploadedFiles.map(file => `
+                <div class="file-tag">
+                    <i class="fas fa-file"></i> ${file.name} (${file.size})
+                    <span style="cursor:pointer; color:#f56565;" onclick="removeFile('${file.id}')">&times;</span>
+                </div>
+            `).join('');
+    }
+
+    function removeFile(fileId) {
+        uploadedFiles = uploadedFiles.filter(f => f.id != fileId);
+        displayFileList();
+    }
+
+    function downloadFile(fileData) {
+        const link = document.createElement('a');
+        link.download = fileData.name;
+        link.href = fileData.data;
+        link.click();
+    }
+
+    // Submit new inquiry - ONLY for Team B (Viewers)
+    function submitInquiry() {
+        const user = getCurrentUser();
+        if (!user) {
+            alert('Please login first');
+            window.location.href = '/AccessLogin';
+            return;
+        }
+
+        // Only Team B (viewers) can submit
+        if (user.type !== 'viewer') {
+            alert('Only Team B members can submit inquiries/complaints');
+            return;
+        }
+
+        const type = document.getElementById('inquiryType').value;
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        if (!subject || !message) {
+            alert('Please fill subject and message');
+            return;
+        }
+
+        const newInquiry = {
+            id: Date.now(),
+            inquiryId: `INQ-${Date.now().toString().slice(-8)}`,
+            type: type,
+            subject: subject,
+            message: message,
+            files: [...uploadedFiles],
+            submittedBy: user.name,
+            submittedByCode: user.code,
+            submittedDate: new Date().toISOString(),
+            status: 'pending',
+            response: null,
+            respondedBy: null,
+            respondedDate: null,
+            resolvedBy: null,
+            resolvedDate: null,
+            closedBy: null,
+            closedDate: null
+        };
+
+        inquiries.unshift(newInquiry);
+        saveInquiries();
+
+        document.getElementById('subject').value = '';
+        document.getElementById('message').value = '';
+        uploadedFiles = [];
+        displayFileList();
+
+        alert('✅ Inquiry submitted successfully! Team A will respond shortly.');
+        renderInquiries();
+    }
+
+    // Submit response - Team A only
+    function submitResponse(id) {
+        const user = getCurrentUser();
+        if (!user || (user.type !== 'admin' && user.type !== 'concern')) {
+            alert('Only Team A members can respond to inquiries');
+            return;
+        }
+
+        const responseText = document.getElementById(`response-${id}`).value.trim();
+        if (!responseText) {
+            alert('Please enter a response');
+            return;
+        }
+
+        const inquiry = inquiries.find(i => i.id === id);
+        if (inquiry) {
+            inquiry.response = responseText;
+            inquiry.status = 'responded';
+            inquiry.respondedBy = user.name;
+            inquiry.respondedDate = new Date().toISOString();
+            saveInquiries();
+            renderInquiries();
+        }
+    }
+
+    // Resolve inquiry - Team A only (sets to responded status)
+    function resolveInquiry(id) {
+        const user = getCurrentUser();
+        if (!user || (user.type !== 'admin' && user.type !== 'concern')) {
+            alert('Only Team A members can resolve inquiries');
+            return;
+        }
+
+        const inquiry = inquiries.find(i => i.id === id);
+        if (inquiry) {
+            const resolveMessage = prompt('Add resolution notes (optional):', 'Issue resolved');
+            inquiry.response = resolveMessage || 'Issue has been resolved.';
+            inquiry.status = 'responded';
+            inquiry.respondedBy = user.name;
+            inquiry.respondedDate = new Date().toISOString();
+            inquiry.resolvedBy = user.name;
+            inquiry.resolvedDate = new Date().toISOString();
+            saveInquiries();
+            renderInquiries();
+            alert('Inquiry marked as resolved!');
+        }
+    }
+
+    // Close inquiry - Team A only
+    function closeInquiry(id) {
+        const user = getCurrentUser();
+        if (!user || (user.type !== 'admin' && user.type !== 'concern')) {
+            alert('Only Team A members can close inquiries');
+            return;
+        }
+
+        const inquiry = inquiries.find(i => i.id === id);
+        if (inquiry && confirm('Close this inquiry? It will be marked as closed.')) {
+            inquiry.status = 'closed';
+            inquiry.closedBy = user.name;
+            inquiry.closedDate = new Date().toISOString();
+            saveInquiries();
+            renderInquiries();
+        }
+    }
+
+    function renderInquiries() {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        const container = document.getElementById('inquiriesList');
+        if (!container) return;
+
+        let filtered = [...inquiries];
+
+        if (user.type === 'viewer') {
+            filtered = filtered.filter(i => i.submittedByCode === user.code);
+        }
+
+        if (currentFilter !== 'all') {
+            filtered = filtered.filter(i => i.status === currentFilter);
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="no-data">No inquiries found.</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(inquiry => {
+            const isAdminOrConcern = user.type === 'admin' || user.type === 'concern';
+            const canRespond = isAdminOrConcern && inquiry.status !== 'closed';
+            const canResolve = isAdminOrConcern && inquiry.status === 'pending';
+            const canClose = isAdminOrConcern && inquiry.status === 'responded';
+            const isViewer = user.type === 'viewer';
+
+            return `
+                    <div class="inquiry-card ${inquiry.status}">
+                        <div class="inquiry-header-row">
+                            <div>
+                                <span class="inquiry-id">#${inquiry.inquiryId}</span>
+                                <span class="inquiry-type type-${inquiry.type}">${inquiry.type === 'inquiry' ? '📝 Inquiry' : '⚠️ Complaint'}</span>
+                                <span class="status-badge status-${inquiry.status}">${inquiry.status === 'pending' ? 'Pending' : inquiry.status === 'responded' ? 'Responded' : 'Closed'}</span>
+                            </div>
+                            <div class="inquiry-date">${new Date(inquiry.submittedDate).toLocaleString()}</div>
+                        </div>
+                        <div class="inquiry-subject">${escapeHtml(inquiry.subject)}</div>
+                        <div class="inquiry-message">${escapeHtml(inquiry.message)}</div>
+                        ${inquiry.files && inquiry.files.length > 0 ? `
+                            <div class="inquiry-files">
+                                <strong><i class="fas fa-paperclip"></i> Attachments:</strong><br>
+                                ${inquiry.files.map(f => `<span class="file-link" onclick="downloadFile(${JSON.stringify(f).replace(/"/g, '&quot;')})"><i class="fas fa-download"></i> ${escapeHtml(f.name)} (${f.size})</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="inquiry-meta" style="font-size: 0.7rem; color: #718096; margin-top: 0.5rem;">
+                            <i class="fas fa-user"></i> Submitted by: ${escapeHtml(inquiry.submittedBy)}
+                        </div>
+                        ${inquiry.response ? `
+                            <div class="inquiry-response">
+                                <strong><i class="fas fa-reply"></i> Response from Team A:</strong><br>
+                                ${escapeHtml(inquiry.response)}<br>
+                                <small><i class="fas fa-user-check"></i> ${escapeHtml(inquiry.respondedBy)} - ${new Date(inquiry.respondedDate).toLocaleString()}</small>
+                            </div>
+                        ` : (canRespond ? `
+                            <div class="response-input">
+                                <textarea id="response-${inquiry.id}" placeholder="Type your response here..." rows="2"></textarea>
+                                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                                    <button class="respond-btn" onclick="submitResponse(${inquiry.id})">Send Response</button>
+                                    <button class="resolve-btn" onclick="resolveInquiry(${inquiry.id})">Mark as Resolved</button>
+                                </div>
+                            </div>
+                        ` : (isViewer && !inquiry.response && inquiry.status === 'pending' ? `
+                            <div class="waiting-message">
+                                <i class="fas fa-clock"></i> Waiting for Team A response...
+                            </div>
+                        ` : ''))}
+                        ${canClose ? `
+                            <div style="margin-top: 0.5rem;">
+                                <button class="close-btn" onclick="closeInquiry(${inquiry.id})">Close Inquiry</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+        }).join();
+    }
+
+    function setupFilters() {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderInquiries();
+            });
+        });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Initialize based on user type
+    function initialize() {
+        const user = getCurrentUser();
+
+        if (user) {
+            const submitForm = document.getElementById('submitForm');
+            const roleIndicator = document.getElementById('roleIndicator');
+            const pageSubtitle = document.getElementById('pageSubtitle');
+
+            if (user.type === 'viewer') {
+                // Team B - Can submit inquiries
+                submitForm.classList.add('visible-for-viewer');
+                roleIndicator.innerHTML = 'Team B - View & Submit Only';
+                roleIndicator.className = 'role-badge badge-viewer';
+                pageSubtitle.innerHTML = 'Submit your inquiries/complaints to Team A';
+            } else if (user.type === 'concern') {
+                // Team A - Can only respond, no submit
+                submitForm.classList.remove('visible-for-viewer');
+                roleIndicator.innerHTML = 'Team A - Respond & Resolve Only';
+                roleIndicator.className = 'role-badge badge-concern';
+                pageSubtitle.innerHTML = 'Review and respond to inquiries from Team B';
+            } else if (user.type === 'admin') {
+                // Admin - Can respond and manage
+                submitForm.classList.remove('visible-for-viewer');
+                roleIndicator.innerHTML = 'Admin - Full Access';
+                roleIndicator.className = 'role-badge badge-admin';
+                pageSubtitle.innerHTML = 'Manage all inquiries and responses';
+            }
+        }
+
+        loadInquiries();
+        setupFilters();
+        setupFileUpload();
+    }
+
+    initialize();
+</script>

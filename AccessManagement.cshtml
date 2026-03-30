@@ -1,0 +1,465 @@
+﻿@page
+@model Master_Data_Support.Pages.AccessManagementModel
+@{
+    ViewData["Title"] = "Access Management - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .access-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .access-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .access-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+        .access-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+    .add-user-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .user-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: #2d3748;
+            font-size: 0.85rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+            .form-group input:focus, .form-group select:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+
+    .add-btn {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        align-self: flex-end;
+    }
+
+    .users-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .users-table th, .users-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .users-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+    .access-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        margin: 2px;
+        background: #e2e8f0;
+        color: #2d3748;
+    }
+
+    .badge-admin {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .badge-concern {
+        background: #bee3f8;
+        color: #2c5282;
+    }
+
+    .badge-viewer {
+        background: #feebc8;
+        color: #744210;
+    }
+
+    .delete-user {
+        color: #f56565;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+        .delete-user:hover {
+            background: #fed7d7;
+        }
+
+    .edit-access {
+        color: #667eea;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+        .edit-access:hover {
+            background: #e6f2ff;
+        }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .close-modal {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    .access-options {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .access-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 8px;
+        border-radius: 8px;
+        background: #f7fafc;
+    }
+
+    .save-access-btn {
+        background: #48bb78;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .master-password {
+        background: #fef5e7;
+        padding: 1rem;
+        border-radius: 12px;
+        margin-top: 1rem;
+        text-align: center;
+    }
+
+    .user-type-note {
+        background: #e6f2ff;
+        padding: 0.5rem;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    @@media (max-width: 768px) {
+        .user-form {
+            grid-template-columns: 1fr;
+        }
+
+        .users-table {
+            font-size: 0.75rem;
+        }
+    }
+</style>
+
+<div class="access-wrapper">
+    <div class="access-container">
+        <div class="access-header">
+            <h1><i class="fas fa-lock"></i> Access Management</h1>
+            <p>Manage users and their permissions</p>
+        </div>
+
+        <div class="add-user-section">
+            <div class="section-title">
+                <i class="fas fa-user-plus"></i> Add New User
+            </div>
+            <div class="user-form">
+                <div class="form-group">
+                    <label>User Name</label>
+                    <input type="text" id="userName" placeholder="e.g., Kawsar Ahamed" />
+                </div>
+                <div class="form-group">
+                    <label>Access Code (4-6 digits)</label>
+                    <input type="text" id="accessCode" placeholder="e.g., 1234" maxlength="6" />
+                </div>
+                <div class="form-group">
+                    <label>User Type</label>
+                    <select id="userType">
+                        <option value="admin">Admin (Full Access - All Pages)</option>
+                        <option value="concern">Concern (Team A - Can Upload to Collaboration)</option>
+                        <option value="viewer">Viewer (Team B - View Only Collaboration)</option>
+                    </select>
+                </div>
+                <button class="add-btn" onclick="addUser()">
+                    <i class="fas fa-plus"></i> Add User
+                </button>
+            </div>
+            <div class="user-type-note">
+                <i class="fas fa-info-circle"></i>
+                <strong>User Types:</strong><br>
+                • <strong>Admin</strong> - Full access to all pages and management<br>
+                • <strong>Concern (Team A)</strong> - Can upload files and share communications in Collaboration Hub<br>
+                • <strong>Viewer (Team B)</strong> - Can only view and download files from Collaboration Hub
+            </div>
+        </div>
+
+        <div class="users-section">
+            <div class="section-title">
+                <i class="fas fa-users"></i> Registered Users
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>User Name</th>
+                            <th>Access Code</th>
+                            <th>User Type</th>
+                            <th>Access</th>
+                            <th>Actions</th>
+                    </thead>
+                    <tbody id="usersList"></tbody>
+                    寸
+            </div>
+        </div>
+
+        <div class="master-password">
+            <i class="fas fa-key"></i> <strong>Master Admin Access Code: 9999</strong><br>
+            <small>Use this code for full access to all pages and user management</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    let users = [];
+
+    const availablePages = {
+        admin: ['dashboard', 'dataServices', 'retailUpdate', 'collaboration', 'teamWork', 'vacationPlan', 'accessManagement', 'inquiry'],
+        concern: ['collaboration', 'inquiry'],  // Concern only gets Collaboration page
+        viewer: ['collaboration', 'inquiry']    // Viewer only gets Collaboration page
+    };
+
+    function initializeUsers() {
+        const saved = localStorage.getItem('systemUsers');
+
+        if (saved) {
+            users = JSON.parse(saved);
+            const adminExists = users.some(u => u.code === '9999');
+            if (!adminExists) {
+                users.unshift({
+                    id: Date.now(),
+                    name: 'Admin',
+                    code: '9999',
+                    type: 'admin',
+                    pages: availablePages.admin,
+                    created: new Date().toISOString()
+                });
+                saveUsers();
+            }
+        } else {
+            users = [
+                {
+                    id: Date.now(),
+                    name: 'Admin',
+                    code: '9999',
+                    type: 'admin',
+                    pages: availablePages.admin,
+                    created: new Date().toISOString()
+                }
+            ];
+            saveUsers();
+        }
+        renderUsers();
+    }
+
+    function saveUsers() {
+        localStorage.setItem('systemUsers', JSON.stringify(users));
+    }
+
+    function addUser() {
+        const name = document.getElementById('userName').value.trim();
+        const code = document.getElementById('accessCode').value.trim();
+        const type = document.getElementById('userType').value;
+
+        if (!name || !code) {
+            alert('Please enter user name and access code');
+            return;
+        }
+
+        if (code.length < 4 || code.length > 6) {
+            alert('Access code must be 4-6 digits');
+            return;
+        }
+
+        if (users.some(u => u.code === code)) {
+            alert('Access code already exists. Please use a different code.');
+            return;
+        }
+
+        const newUser = {
+            id: Date.now(),
+            name: name,
+            code: code,
+            type: type,
+            pages: availablePages[type] || [],
+            created: new Date().toISOString()
+        };
+
+        users.push(newUser);
+        saveUsers();
+        renderUsers();
+
+        document.getElementById('userName').value = '';
+        document.getElementById('accessCode').value = '';
+
+        alert(`User added! Access Code: ${code}\nType: ${type === 'admin' ? 'Admin (Full Access)' : type === 'concern' ? 'Concern (Can Upload)' : 'Viewer (View Only)'}`);
+    }
+
+    function deleteUser(id) {
+        const user = users.find(u => u.id === id);
+        if (user && user.code === '9999') {
+            alert('Cannot delete master admin user!');
+            return;
+        }
+
+        if (confirm(`Delete user "${user.name}"?`)) {
+            users = users.filter(u => u.id !== id);
+            saveUsers();
+            renderUsers();
+        }
+    }
+
+    function renderUsers() {
+        const tbody = document.getElementById('usersList');
+
+        if (users.length === 0) {
+            tbody.innerHTML = ' <tr><td colspan="5" style="text-align: center;">No users added yet</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = users.map(user => {
+            let badgeClass = '';
+            let typeLabel = '';
+            let accessText = '';
+
+            if (user.type === 'admin') {
+                badgeClass = 'badge-admin';
+                typeLabel = 'Admin';
+                accessText = 'All Pages';
+            } else if (user.type === 'concern') {
+                badgeClass = 'badge-concern';
+                typeLabel = 'Concern (Team A)';
+                accessText = 'Collaboration Hub (Upload)';
+            } else {
+                badgeClass = 'badge-viewer';
+                typeLabel = 'Viewer (Team B)';
+                accessText = 'Collaboration Hub (View Only)';
+            }
+
+            return `
+                    <tr>
+                        <td><strong>${user.name}</strong></td>
+                        <td><code>${user.code}</code></td>
+                        <td><span class="access-badge ${badgeClass}">${typeLabel}</span></td>
+                        <td>${accessText}</td>
+                        <td>
+                            ${user.code !== '9999' ? `
+                                <span class="delete-user" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </span>
+                            ` : '<span style="color: #718096;">Master Admin</span>'}
+                        </td>
+                    </tr>
+                `;
+        }).join('');
+    }
+
+    initializeUsers();
+</script>

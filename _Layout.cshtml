@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>@ViewData["Title"] - Master Data Support</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Master_Data_Support.styles.css" asp-append-version="true" />
+
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* --- SLIDING SIDEBAR (OFF-CANVAS) --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            height: 100vh;
+            background: linear-gradient(165deg, #0a2b3e 0%, #0f2c3f 100%);
+            z-index: 1000;
+            transition: left 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 8px 0 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 1.5rem;
+        }
+
+            .sidebar-header h3 {
+                color: white;
+                font-size: 1.5rem;
+                font-weight: 700;
+                letter-spacing: -0.3px;
+                margin: 0;
+            }
+
+            .sidebar-header p {
+                color: #a0c2d4;
+                font-size: 0.8rem;
+                margin-top: 6px;
+                margin-bottom: 0;
+            }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 0 1rem;
+        }
+
+            .sidebar-nav a {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 0.85rem 1rem;
+                margin: 0.5rem 0;
+                color: #e2edf2;
+                text-decoration: none;
+                border-radius: 14px;
+                font-weight: 500;
+                transition: all 0.2s ease;
+            }
+
+                .sidebar-nav a i {
+                    width: 26px;
+                    font-size: 1.2rem;
+                    text-align: center;
+                }
+
+                .sidebar-nav a:hover {
+                    background: rgba(255, 255, 255, 0.12);
+                    color: white;
+                    transform: translateX(4px);
+                }
+
+        .sidebar-footer {
+            padding: 1.8rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            color: #90aebb;
+        }
+
+        /* --- OVERLAY (when sidebar opens) --- */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+            .overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        /* --- MAIN CONTENT (full page length) --- */
+        .main-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Navbar */
+        .custom-navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+            border-bottom: 1px solid #e9eef3;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(4px);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #1e4a6b;
+            transition: 0.2s;
+            width: 44px;
+            height: 44px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .menu-btn:hover {
+                background: #eef2f8;
+                color: #0a2b3e;
+            }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .logo-main {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #0f3b4f, #1b6b8f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+
+            .logo-main:hover {
+                background: linear-gradient(135deg, #1b6b8f, #0f3b4f);
+                background-clip: text;
+                -webkit-background-clip: text;
+            }
+
+        .badge-support {
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1e6f9f;
+        }
+
+        .contact-chip {
+            background: #f1f5f9;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1e4663;
+        }
+
+            .contact-chip i {
+                margin-right: 8px;
+                color: #2c7da0;
+            }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-left: auto;
+            margin-right: 1rem;
+        }
+
+        .user-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .logout-btn {
+            background: #f56565;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+            .logout-btn:hover {
+                background: #e53e3e;
+            }
+
+        .content-area {
+            flex: 1;
+            width: 100%;
+        }
+
+        .custom-footer {
+            background: #0a2b3e;
+            color: #cbdbe6;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+            .custom-footer a {
+                color: #90c8e0;
+                text-decoration: none;
+            }
+
+                .custom-footer a:hover {
+                    color: white;
+                }
+
+        /* Viewer Mode Styles - Only hide edit/upload buttons, NOT the inquiry form */
+        body.viewer-mode .upload-section,
+        body.viewer-mode .add-btn,
+        body.viewer-mode .delete-user,
+        body.viewer-mode .edit-access,
+        body.viewer-mode .add-user-section,
+        body.viewer-mode .assign-btn,
+        body.viewer-mode .generate-btn,
+        body.viewer-mode .check-btn,
+        body.viewer-mode .btn-primary,
+        body.viewer-mode .btn-primary-custom,
+        body.viewer-mode .download-all-btn {
+            display: none !important;
+        }
+        /* IMPORTANT: Keep inquiry form visible for viewers */
+        body.viewer-mode .form-section,
+        body.viewer-mode #submitForm,
+        body.viewer-mode .submit-btn {
+            display: block !important;
+        }
+
+        body.viewer-mode .view-only-message {
+            display: block !important;
+        }
+
+        .view-only-message {
+            display: none;
+            background: #fef5e7;
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+            color: #744210;
+            margin-bottom: 1rem;
+        }
+
+        @@media (max-width: 850px) {
+            .custom-navbar {
+                padding: 0.8rem 1.2rem;
+            }
+
+            .contact-chip span {
+                display: none;
+            }
+
+            .contact-chip i {
+                margin-right: 0;
+            }
+
+            .contact-chip {
+                padding: 8px 12px;
+            }
+
+            .logo-main {
+                font-size: 1.2rem;
+            }
+
+            .user-name {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .badge-support {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sliding Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>📊 Master Data</h3>
+            <p>support excellence · governance</p>
+        </div>
+        <div class="sidebar-nav" id="sidebarNav">
+            <a href="/" id="sidebar-home"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="/DataServices" id="sidebar-services"><i class="fas fa-database"></i> Data Services</a>
+            <a href="/Retail-Update" id="sidebar-retail"><i class="fas fa-store"></i> Retail Update</a>
+            <a href="/Collaboration" id="sidebar-collab"><i class="fas fa-handshake"></i> Collaboration Hub</a>
+            <a href="/Inquiry" id="sidebar-inquiry"><i class="fas fa-question-circle"></i> Inquiry & Complaint</a>
+            <a href="/Stores" id="sidebar-stores"><i class="fas fa-store"></i> Stores List</a>
+            <a href="/SapTransactions" id="sidebar-sap"><i class="fas fa-chart-line"></i> SAP Transactions</a>
+            <a href="/MasterDataInquiry" id="sidebar-masterdata"><i class="fas fa-database"></i> Master Data Inquiry</a>
+            <a href="/#about" id="sidebar-about"><i class="fas fa-chart-line"></i> About Us</a>
+            <a href="/#contact" id="sidebar-contact"><i class="fas fa-headset"></i> 24/7 Support</a>
+            <a href="#"><i class="fas fa-shield-alt"></i> Security</a>
+            <a href="#"><i class="fas fa-cloud-upload-alt"></i> Migration Hub</a>
+            <a href="/Team-Work" id="sidebar-teamwork"><i class="fas fa-users"></i> Team Work</a>
+            <a href="/Vacation-Plan" id="sidebar-vacation"><i class="fas fa-umbrella-beach"></i> Vacation Plan</a>
+            <a href="/AccessManagement" id="sidebar-access" class="admin-only"><i class="fas fa-lock"></i> Access Management</a>
+        </div>
+        <div class="sidebar-footer">
+            <i class="fas fa-envelope"></i> support@@masterdata.com<br />
+            <i class="fas fa-phone-alt"></i> +1 (800) 456-7890
+        </div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Custom Navbar with Menu Toggle -->
+        <nav class="custom-navbar">
+            <button class="menu-btn" id="menuToggleBtn" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo-area">
+                <a href="/" class="logo-main">Master Data Support</a>
+                <span class="badge-support">v2.0 · trusted</span>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span class="user-name" id="userNameDisplay"></span>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            <div class="contact-chip">
+                <i class="fas fa-life-ring"></i> <span>Emergency support 24/7</span>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-area" role="main">
+            <div class="view-only-message">
+                <i class="fas fa-eye"></i> You are in View-Only Mode. You can only view and download content.
+            </div>
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="custom-footer">
+            <p>© 2026 Master Data Support — Enterprise Data Excellence. All trademarks reserved.</p>
+            <p style="margin-top: 12px;"><i class="fas fa-lock"></i> ISO 27001 Certified · GDPR Compliant</p>
+            <p style="margin-top: 12px;">
+                <a asp-area="" asp-page="/Privacy">Privacy Policy</a> |
+                <a href="#">Terms of Service</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // Available pages for access control
+        const availablePages = [
+            { id: 'dashboard', url: '/', name: 'Dashboard', icon: 'fa-home' },
+            { id: 'dataServices', url: '/DataServices', name: 'Data Services', icon: 'fa-database' },
+            { id: 'retailUpdate', url: '/Retail-Update', name: 'Retail Update', icon: 'fa-store' },
+            { id: 'collaboration', url: '/Collaboration', name: 'Collaboration Hub', icon: 'fa-handshake' },
+            { id: 'inquiry', url: '/Inquiry', name: 'Inquiry & Complaint', icon: 'fa-question-circle' },
+            { id: 'teamWork', url: '/Team-Work', name: 'Team Work', icon: 'fa-users' },
+            { id: 'vacationPlan', url: '/Vacation-Plan', name: 'Vacation Plan', icon: 'fa-umbrella-beach' },
+            { id: 'accessManagement', url: '/AccessManagement', name: 'Access Management', icon: 'fa-lock' }
+        ];
+
+        // User type access mappings
+        const userAccess = {
+            admin: ['dashboard', 'dataServices', 'retailUpdate', 'collaboration', 'inquiry', 'teamWork', 'vacationPlan', 'accessManagement', 'stores', 'sapTransactions', 'MasterDataInquiry'],
+            concern: ['collaboration', 'inquiry', 'sapTransactions'],  // <-- Make sure 'inquiry' is here
+            viewer: ['collaboration', 'inquiry']    // <-- Make sure 'inquiry' is here
+        };
+
+        // Access Control System
+        function checkUserAccess() {
+            const currentPage = window.location.pathname;
+            const storedCode = sessionStorage.getItem('userAccessCode');
+
+            // Allow access to login page without code
+            if (currentPage === '/AccessLogin') {
+                return;
+            }
+
+            if (!storedCode) {
+                window.location.href = '/AccessLogin';
+                return;
+            }
+
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('systemUsers') || '[]');
+            const currentUser = users.find(u => u.code === storedCode);
+
+            if (!currentUser) {
+                sessionStorage.clear();
+                window.location.href = '/AccessLogin';
+                return;
+            }
+
+            // Store user info
+            sessionStorage.setItem('userName', currentUser.name);
+            sessionStorage.setItem('userType', currentUser.type);
+
+            // Update user info display
+            const userInfo = document.getElementById('userInfo');
+            const userNameDisplay = document.getElementById('userNameDisplay');
+            if (userInfo && userNameDisplay) {
+                userInfo.style.display = 'flex';
+                let userTypeIcon = '';
+                if (currentUser.type === 'admin') userTypeIcon = '👑 ';
+                else if (currentUser.type === 'concern') userTypeIcon = '📤 ';
+                else userTypeIcon = '👁️ ';
+                userNameDisplay.innerHTML = `<i class="fas fa-user"></i> ${userTypeIcon}${currentUser.name}`;
+            }
+
+            // Apply body classes based on user type
+            document.body.classList.remove('viewer-mode', 'concern-mode');
+
+            if (currentUser.type === 'viewer') {
+                document.body.classList.add('viewer-mode');
+            } else if (currentUser.type === 'concern') {
+                document.body.classList.add('concern-mode');
+            }
+
+            // Filter sidebar based on user access
+            filterSidebar(currentUser);
+
+            // Check page access
+            const userPages = userAccess[currentUser.type] || [];
+            const currentPageObj = availablePages.find(p => p.url === currentPage);
+
+            // For viewers and concerns, allow only Collaboration and Inquiry pages
+            if ((currentUser.type === 'viewer' || currentUser.type === 'concern')) {
+                if (currentPage === '/Collaboration' || currentPage === '/Inquiry') {
+                    // Allow access to these pages
+                    return;
+                } else if (currentPage === '/AccessManagement') {
+                    window.location.href = '/Collaboration';
+                    return;
+                } else if (currentPage !== '/AccessLogin') {
+                    window.location.href = '/Collaboration';
+                    return;
+                }
+            }
+
+            // For admin, allow all pages
+            if (currentUser.type === 'admin') {
+                return;
+            }
+
+            // Check if user has access to current page
+            if (currentPageObj && !userPages.includes(currentPageObj.id)) {
+                alert(`You don't have access to "${currentPageObj.name}". Contact your administrator.`);
+                window.location.href = '/Collaboration';
+            }
+        }
+
+        // Filter sidebar links based on user access
+        function filterSidebar(user) {
+            const sidebarNav = document.getElementById('sidebarNav');
+            if (!sidebarNav) return;
+
+            const allLinks = sidebarNav.querySelectorAll('a');
+
+            if (user.type === 'admin') {
+                // Admin sees all links
+                allLinks.forEach(link => {
+                    link.style.display = 'flex';
+                });
+                return;
+            }
+
+            // For viewers and concerns, only show Collaboration and Inquiry links
+            const allowedLinks = ['/Collaboration', '/Inquiry'];
+
+            allLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (allowedLinks.includes(href)) {
+                    link.style.display = 'flex';
+                } else {
+                    link.style.display = 'none';
+                }
+            });
+        }
+
+        // Logout function
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/AccessLogin';
+        }
+
+        // Sidebar toggle
+        (function () {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const menuToggle = document.getElementById('menuToggleBtn');
+
+            function openSidebar() {
+                sidebar.classList.add('open');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            function toggleSidebar() {
+                if (sidebar.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            }
+
+            if (menuToggle) {
+                menuToggle.addEventListener('click', toggleSidebar);
+            }
+
+            overlay.addEventListener('click', closeSidebar);
+
+            // Close sidebar when any sidebar nav link is clicked
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    const href = this.getAttribute('href');
+                    if (href && href.startsWith('/#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(3);
+                        const targetElement = document.getElementById(targetId);
+                        if (targetElement) {
+                            closeSidebar();
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } else {
+                            closeSidebar();
+                        }
+                    } else if (href === '/') {
+                        closeSidebar();
+                    } else if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        if (targetElement) {
+                            closeSidebar();
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } else {
+                            closeSidebar();
+                        }
+                    } else {
+                        closeSidebar();
+                    }
+                });
+            });
+        })();
+
+        // Run access check on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            checkUserAccess();
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

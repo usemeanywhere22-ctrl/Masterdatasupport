@@ -1,0 +1,239 @@
+﻿@page
+@model Master_Data_Support.Pages.AccessLoginModel
+@{
+    ViewData["Title"] = "Access Login - Master Data Support";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+            .login-header h1 {
+                font-size: 1.8rem;
+                font-weight: 800;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                color: #2d3748;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                font-size: 1rem;
+                text-align: center;
+                letter-spacing: 2px;
+            }
+
+                .form-group input:focus {
+                    outline: none;
+                    border-color: #667eea;
+                }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .login-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+            }
+
+        .error-message {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .info-text {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .demo-codes {
+            background: #f7fafc;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+            .demo-codes code {
+                display: inline-block;
+                background: #e2e8f0;
+                padding: 2px 8px;
+                border-radius: 4px;
+                margin: 2px;
+            }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1><i class="fas fa-lock"></i> Access Login</h1>
+                <p>Enter your access code</p>
+            </div>
+            <div id="errorMessage" class="error-message">
+                <i class="fas fa-exclamation-triangle"></i> Invalid access code
+            </div>
+            <div class="form-group">
+                <label>Access Code</label>
+                <input type="password" id="accessCode" placeholder="Enter 4-6 digit code" maxlength="6" autofocus />
+            </div>
+            <button class="login-btn" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <div class="demo-codes">
+                <i class="fas fa-key"></i> <strong>Demo Codes:</strong><br>
+                Admin: <code>9999</code> | Concern (Team A): <code>1111</code> | Viewer (Team B): <code>2222</code>
+            </div>
+            <div class="info-text">
+                <i class="fas fa-info-circle"></i> Contact your administrator for access code
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const code = document.getElementById('accessCode').value.trim();
+
+            if (!code) {
+                showError('Please enter your access code');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('systemUsers') || '[]');
+
+            // Create default users if none exist
+            if (users.length === 0) {
+                users = [
+                    {
+                        id: Date.now(),
+                        name: 'Admin',
+                        code: '9999',
+                        type: 'admin',
+                        pages: ['dashboard', 'dataServices', 'retailUpdate', 'collaboration', 'teamWork', 'vacationPlan', 'accessManagement'],
+                        created: new Date().toISOString()
+                    },
+                    {
+                        id: Date.now() + 1,
+                        name: 'Concern User',
+                        code: '1111',
+                        type: 'concern',
+                        pages: ['collaboration'],
+                        created: new Date().toISOString()
+                    },
+                    {
+                        id: Date.now() + 2,
+                        name: 'Viewer User',
+                        code: '2222',
+                        type: 'viewer',
+                        pages: ['collaboration'],
+                        created: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('systemUsers', JSON.stringify(users));
+            }
+
+            const user = users.find(u => u.code === code);
+
+            if (user) {
+                sessionStorage.setItem('userAccessCode', code);
+                sessionStorage.setItem('userName', user.name);
+                sessionStorage.setItem('userType', user.type);
+
+                // Redirect based on user type
+                if (user.type === 'viewer' || user.type === 'concern') {
+                    // Both go directly to Collaboration page
+                    window.location.href = '/Collaboration';
+                } else {
+                    window.location.href = '/';
+                }
+            } else {
+                showError('Invalid access code. Please try again.');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        document.getElementById('accessCode').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>

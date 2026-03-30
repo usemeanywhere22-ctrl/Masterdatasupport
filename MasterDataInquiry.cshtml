@@ -1,0 +1,603 @@
+﻿@page
+@model Master_Data_Support.Pages.MasterDataInquiryModel
+@{
+    ViewData["Title"] = "Master Data Inquiry - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .inquiry-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .inquiry-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .inquiry-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+        .inquiry-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+    .top-bar {
+        background: white;
+        border-radius: 20px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .file-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+        .file-selector label {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .file-selector select {
+            padding: 8px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            min-width: 300px;
+            background: white;
+            cursor: pointer;
+        }
+
+    .load-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .refresh-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .data-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .data-badge {
+        background: #e6f2ff;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: #2c5282;
+    }
+
+    .last-updated {
+        background: #fef5e7;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: #744210;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.2rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .stat-label {
+        color: #718096;
+        margin-top: 0.3rem;
+        font-size: 0.8rem;
+    }
+
+    .search-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .search-input-group {
+        flex: 1;
+        min-width: 250px;
+    }
+
+        .search-input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+            font-size: 0.85rem;
+        }
+
+        .search-input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+    .search-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 28px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        height: 44px;
+    }
+
+    .results-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow-x: auto;
+        display: none;
+    }
+
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .download-result-btn {
+        background: #48bb78;
+        color: white;
+        padding: 6px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+    }
+
+        .result-table th, .result-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+            position: sticky;
+            top: 0;
+        }
+
+    .no-result {
+        text-align: center;
+        padding: 2rem;
+        color: #718096;
+    }
+
+    .search-info {
+        background: #fef5e7;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 2rem;
+        color: #718096;
+    }
+
+    @@media (max-width: 768px) {
+        .top-bar {
+            flex-direction: column;
+        }
+
+        .search-box {
+            flex-direction: column;
+        }
+
+        .search-btn {
+            width: 100%;
+        }
+
+        .file-selector {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+            .file-selector select {
+                flex: 1;
+                min-width: auto;
+            }
+    }
+</style>
+
+<div class="inquiry-wrapper">
+    <div class="inquiry-container">
+        <div class="inquiry-header">
+            <h1><i class="fas fa-database"></i> Master Data Inquiry</h1>
+            <p>Select a master data file and search by article number</p>
+        </div>
+
+        <div class="top-bar">
+            <div class="file-selector">
+                <label><i class="fas fa-file-excel"></i> Master Data File:</label>
+                <select id="fileSelect">
+                    <option value="">-- Select a file --</option>
+                </select>
+                <button class="load-btn" onclick="loadSelectedFile()">
+                    <i class="fas fa-database"></i> Load Data
+                </button>
+                <button class="refresh-btn" onclick="loadFileList()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="data-info" id="dataInfo" style="display: none;">
+                <span class="data-badge"><i class="fas fa-database"></i> <span id="recordCount">0</span> records</span>
+                <span class="data-badge"><i class="fas fa-columns"></i> <span id="columnCount">0</span> columns</span>
+                <span class="last-updated"><i class="fas fa-calendar-alt"></i> Loaded: <span id="lastLoaded">-</span></span>
+            </div>
+            <div class="data-info" id="noDataInfo">
+                <span class="data-badge"><i class="fas fa-info-circle"></i> No data loaded</span>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalRecords">0</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalColumns">0</div>
+                <div class="stat-label">Total Columns</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="uniqueArticles">0</div>
+                <div class="stat-label">Unique Articles</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="section-title">
+                <i class="fas fa-search"></i> Search by Article Number
+            </div>
+            <div class="search-box">
+                <div class="search-input-group">
+                    <label>Article Number / Barcode</label>
+                    <input type="text" id="articleSearch" placeholder="Enter article number (e.g., 212543, 2800002125439)" />
+                </div>
+                <button class="search-btn" onclick="searchArticle()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="results-section">
+            <div class="results-header">
+                <div class="section-title">
+                    <i class="fas fa-table"></i> Search Results
+                </div>
+                <button class="download-result-btn" onclick="downloadResultAsExcel()">
+                    <i class="fas fa-download"></i> Download as Excel
+                </button>
+            </div>
+            <div id="searchResultInfo" class="search-info"></div>
+            <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                <table class="result-table" id="resultTable">
+                    <thead id="resultTableHeader"></thead>
+                    <tbody id="resultTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let masterData = [];
+    let headers = [];
+    let currentFileName = '';
+    let lastLoadedDate = null;
+    let currentSearchResult = [];
+    let articleColumnIndex = -1;
+
+    async function loadFileList() {
+        const fileSelect = document.getElementById('fileSelect');
+        fileSelect.innerHTML = '<option value="">-- Loading files... --</option>';
+
+        try {
+            const response = await fetch('/api/files?folder=data');
+            if (response.ok) {
+                const files = await response.json();
+                fileSelect.innerHTML = '<option value="">-- Select a file --</option>';
+                files.forEach(file => {
+                    const option = document.createElement('option');
+                    option.value = file.name;
+                    const date = new Date(file.modified);
+                    option.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB) - ${date.toLocaleDateString()}`;
+                    fileSelect.appendChild(option);
+                });
+            } else {
+                fileSelect.innerHTML = '<option value="">-- No files found --</option>';
+            }
+        } catch (error) {
+            console.error('Error loading file list:', error);
+            fileSelect.innerHTML = '<option value="">-- Error loading files --</option>';
+        }
+    }
+
+    async function loadSelectedFile() {
+        const fileSelect = document.getElementById('fileSelect');
+        const selectedFile = fileSelect.value;
+
+        if (!selectedFile) {
+            alert('Please select a file to load');
+            return;
+        }
+
+        currentFileName = selectedFile;
+
+        const loadingSpan = document.getElementById('noDataInfo');
+        loadingSpan.innerHTML = '<span class="data-badge"><i class="fas fa-spinner fa-spin"></i> Loading file...</span>';
+
+        try {
+            const response = await fetch(`/api/masterdata?file=${encodeURIComponent(selectedFile)}`);
+
+            if (response.ok) {
+                const result = await response.json();
+
+                if (result.success && result.fileData) {
+                    // Convert base64 to array buffer
+                    const binaryString = atob(result.fileData);
+                    const bytes = new Uint8Array(binaryString.length);
+                    for (let i = 0; i < binaryString.length; i++) {
+                        bytes[i] = binaryString.charCodeAt(i);
+                    }
+
+                    // Parse Excel
+                    const workbook = XLSX.read(bytes, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                    if (jsonData.length > 0) {
+                        headers = jsonData[0].map(h => h || `Column_${jsonData[0].indexOf(h)}`);
+                        masterData = jsonData.slice(1).filter(row => row.some(cell => cell !== undefined && cell !== null && cell !== ''));
+                        lastLoadedDate = new Date();
+
+                        findArticleColumn();
+                        updateDataInfo();
+                        updateStats();
+
+                        document.getElementById('dataInfo').style.display = 'flex';
+                        document.getElementById('noDataInfo').style.display = 'none';
+
+                        alert(`Successfully loaded ${masterData.length} records from ${selectedFile}!`);
+                    } else {
+                        throw new Error('File is empty');
+                    }
+                } else {
+                    throw new Error(result.error || 'Failed to load file');
+                }
+            } else {
+                throw new Error('Failed to load file');
+            }
+        } catch (error) {
+            console.error('Error loading file:', error);
+            alert(`Error loading file: ${error.message}\n\nPlease make sure the file exists in: wwwroot/data/${selectedFile}`);
+            document.getElementById('noDataInfo').innerHTML = '<span class="data-badge"><i class="fas fa-info-circle"></i> No data loaded</span>';
+        }
+
+        loadingSpan.innerHTML = '<span class="data-badge"><i class="fas fa-info-circle"></i> No data loaded</span>';
+    }
+
+    function updateDataInfo() {
+        if (masterData.length > 0) {
+            document.getElementById('recordCount').innerText = masterData.length;
+            document.getElementById('columnCount').innerText = headers.length;
+            if (lastLoadedDate) {
+                document.getElementById('lastLoaded').innerText = lastLoadedDate.toLocaleString();
+            }
+        }
+    }
+
+    function findArticleColumn() {
+        const articleKeywords = ['article', 'artikel', 'item', 'product', 'barcode', 'code', 'sku', 'material', 'matnr'];
+        for (let i = 0; i < headers.length; i++) {
+            const headerLower = headers[i].toLowerCase();
+            if (articleKeywords.some(keyword => headerLower.includes(keyword))) {
+                articleColumnIndex = i;
+                break;
+            }
+        }
+        if (articleColumnIndex === -1 && headers.length > 0) {
+            articleColumnIndex = 0;
+        }
+    }
+
+    function updateStats() {
+        if (masterData.length > 0) {
+            const uniqueArticles = new Set();
+            if (articleColumnIndex !== -1) {
+                masterData.forEach(row => {
+                    if (row[articleColumnIndex]) {
+                        uniqueArticles.add(String(row[articleColumnIndex]).trim());
+                    }
+                });
+            }
+            document.getElementById('totalRecords').innerText = masterData.length;
+            document.getElementById('totalColumns').innerText = headers.length;
+            document.getElementById('uniqueArticles').innerText = uniqueArticles.size;
+            document.getElementById('statsGrid').style.display = 'grid';
+        } else {
+            document.getElementById('statsGrid').style.display = 'none';
+        }
+    }
+
+    function searchArticle() {
+        const searchTerm = document.getElementById('articleSearch').value.trim();
+
+        if (!searchTerm) {
+            alert('Please enter an article number to search');
+            return;
+        }
+
+        if (masterData.length === 0) {
+            alert('No master data loaded. Please select and load a file first.');
+            return;
+        }
+
+        const results = masterData.filter(row => {
+            const cellValue = row[articleColumnIndex];
+            return cellValue !== undefined && cellValue !== null &&
+                String(cellValue).trim().toLowerCase().includes(searchTerm.toLowerCase());
+        });
+
+        currentSearchResult = results;
+        displayResults(results, searchTerm);
+    }
+
+    function displayResults(results, searchTerm) {
+        const resultsSection = document.getElementById('resultsSection');
+        const resultHeader = document.getElementById('resultTableHeader');
+        const resultBody = document.getElementById('resultTableBody');
+        const searchResultInfo = document.getElementById('searchResultInfo');
+
+        if (results.length === 0) {
+            searchResultInfo.innerHTML = `<i class="fas fa-info-circle"></i> No results found for "<strong>${escapeHtml(searchTerm)}</strong>"`;
+            resultHeader.innerHTML = '';
+            resultBody.innerHTML = '<tr><td colspan="100" class="no-result">No matching records found</td></tr>';
+            resultsSection.style.display = 'block';
+            return;
+        }
+
+        searchResultInfo.innerHTML = `
+                <i class="fas fa-check-circle"></i> Found <strong>${results.length}</strong> record(s) for "<strong>${escapeHtml(searchTerm)}</strong>"
+                ${articleColumnIndex !== -1 ? `<br><small>Searching in column: <strong>${escapeHtml(headers[articleColumnIndex])}</strong></small>` : ''}
+            `;
+
+        resultHeader.innerHTML = '<tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+
+        resultBody.innerHTML = results.map(row => {
+            return '<tr>' + headers.map((_, colIndex) => {
+                let cellValue = row[colIndex];
+                if (cellValue === undefined || cellValue === null) cellValue = '';
+                if (colIndex === articleColumnIndex && String(cellValue).toLowerCase().includes(searchTerm.toLowerCase())) {
+                    return `<td style="background: #fef5e7; font-weight: bold;">${escapeHtml(String(cellValue))}</td>`;
+                }
+                return `<td>${escapeHtml(String(cellValue))}</td>`;
+            }).join('') + '</tr>';
+        }).join('');
+
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function downloadResultAsExcel() {
+        if (currentSearchResult.length === 0) {
+            alert('No results to download. Please perform a search first.');
+            return;
+        }
+
+        const excelData = currentSearchResult.map(row => {
+            const rowData = {};
+            headers.forEach((header, index) => {
+                let value = row[index];
+                if (value === undefined || value === null) value = '';
+                rowData[header] = value;
+            });
+            return rowData;
+        });
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        const searchTerm = document.getElementById('articleSearch').value.trim();
+        XLSX.utils.book_append_sheet(wb, ws, `Search_Results`);
+        XLSX.writeFile(wb, `MasterData_Search_${searchTerm}_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    document.getElementById('articleSearch').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            searchArticle();
+        }
+    });
+
+    loadFileList();
+</script>

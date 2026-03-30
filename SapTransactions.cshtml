@@ -1,0 +1,834 @@
+﻿@page
+@model Master_Data_Support.Pages.SapTransactionsModel
+@{
+    ViewData["Title"] = "SAP Transactions - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sap-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a5f7a 0%, #0f3b4f 100%);
+        padding: 2rem;
+    }
+
+    .sap-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .sap-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .sap-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1a5f7a;
+    }
+
+    .stat-label {
+        color: #718096;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .upload-area {
+        border: 2px dashed #cbd5e0;
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        background: #f7fafc;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .upload-area:hover {
+        border-color: #1a5f7a;
+        background: #fef5e7;
+    }
+
+    .upload-area i {
+        font-size: 2rem;
+        color: #1a5f7a;
+        margin-bottom: 0.5rem;
+    }
+
+    .file-info {
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #48bb78;
+    }
+
+    .add-btn {
+        background: linear-gradient(135deg, #1a5f7a 0%, #0f3b4f 100%);
+        color: white;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: flex-end;
+    }
+
+    .filter-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+
+    .filter-group input, .filter-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        background: #1a5f7a;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .reset-btn {
+        background: #718096;
+    }
+
+    .transactions-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .export-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .sap-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+    .sap-table th, .sap-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sap-table th {
+        background: #f7fafc;
+        font-weight: 600;
+        color: #4a5568;
+        position: sticky;
+        top: 0;
+        cursor: pointer;
+    }
+
+    .sap-table tr:hover {
+        background: #f7fafc;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .view-btn, .download-format-btn, .upload-format-btn, .delete-btn {
+        padding: 4px 8px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.7rem;
+    }
+
+    .view-btn { background: #4299e1; color: white; }
+    .download-format-btn { background: #48bb78; color: white; }
+    .upload-format-btn { background: #ed8936; color: white; }
+    .delete-btn { background: #f56565; color: white; }
+
+    .file-badge {
+        display: inline-block;
+        background: #c6f6d5;
+        color: #22543d;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+    }
+
+    .no-file {
+        color: #718096;
+        font-size: 0.7rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .page-btn {
+        padding: 8px 12px;
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .page-btn.active {
+        background: #1a5f7a;
+        color: white;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .close-modal {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="sap-wrapper">
+    <div class="sap-container">
+        <div class="sap-header">
+            <h1><i class="fas fa-chart-line"></i> SAP Transaction Management</h1>
+            <p>Manage SAP transaction codes and upload Excel format files</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTransactions">0</div>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalModules">0</div>
+                <div class="stat-label">SAP Modules</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalFormats">0</div>
+                <div class="stat-label">Format Files</div>
+            </div>
+        </div>
+
+        <!-- Add Transaction Form -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-plus-circle"></i> Add New SAP Transaction
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Transaction Code *</label>
+                    <input type="text" id="tCode" placeholder="e.g., MM01, VA01, F-02" />
+                </div>
+                <div class="form-group">
+                    <label>Transaction Name *</label>
+                    <input type="text" id="tName" placeholder="e.g., Material Master Create" />
+                </div>
+                <div class="form-group">
+                    <label>SAP Module *</label>
+                    <select id="module">
+                        <option value="">Select Module</option>
+                        <option value="MM">MM - Material Management</option>
+                        <option value="SD">SD - Sales & Distribution</option>
+                        <option value="FI">FI - Financial Accounting</option>
+                        <option value="CO">CO - Controlling</option>
+                        <option value="PP">PP - Production Planning</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Use For</label>
+                    <input type="text" id="useFor" placeholder="e.g., Material Creation, Sales Order" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Upload Excel Format File</label>
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-file-excel"></i>
+                    <p>Click to upload Excel file (.xlsx, .xls)</p>
+                    <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;">
+                    <div id="fileInfo" class="file-info"></div>
+                </div>
+            </div>
+            <button class="add-btn" onclick="addTransaction()">
+                <i class="fas fa-save"></i> Add Transaction
+            </button>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> Filter Transactions
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="searchInput" placeholder="Search by TCode or Name..." />
+                </div>
+                <div class="filter-group">
+                    <label>SAP Module</label>
+                    <select id="filterModule">
+                        <option value="">All Modules</option>
+                        <option value="MM">MM - Material Management</option>
+                        <option value="SD">SD - Sales & Distribution</option>
+                        <option value="FI">FI - Financial Accounting</option>
+                        <option value="CO">CO - Controlling</option>
+                        <option value="PP">PP - Production Planning</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-buttons">
+                        <button class="filter-btn" onclick="applyFilters()">Apply Filter</button>
+                        <button class="filter-btn reset-btn" onclick="resetFilters()">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="transactions-section">
+            <div class="table-header">
+                <div class="section-title">
+                    <i class="fas fa-list"></i> SAP Transactions
+                </div>
+                <button class="export-btn" onclick="exportToExcel()">
+                    <i class="fas fa-download"></i> Export List to Excel
+                </button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="sap-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortBy('tCode')">Transaction Code</th>
+                            <th onclick="sortBy('tName')">Transaction Name</th>
+                            <th onclick="sortBy('module')">SAP Module</th>
+                            <th>Use For</th>
+                            <th>Format File</th>
+                            <th>Actions</th>
+                    </thead>
+                    <tbody id="transactionsTableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Format Modal -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Upload Excel Format File</h3>
+            <span class="close-modal" onclick="closeUploadModal()">&times;</span>
+        </div>
+        <input type="hidden" id="uploadTransactionId" />
+        <div class="form-group">
+            <label>Transaction: <span id="uploadTransactionName"></span></label>
+        </div>
+        <div class="upload-area" id="uploadFormatArea">
+            <i class="fas fa-file-excel"></i>
+            <p>Click to upload Excel file</p>
+            <input type="file" id="uploadExcelFile" accept=".xlsx,.xls" style="display: none;">
+            <div id="uploadFileInfo" class="file-info"></div>
+        </div>
+        <button class="add-btn" onclick="saveUploadedFormat()" style="width: 100%; margin-top: 1rem;">Upload Format</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let transactions = [];
+    let filteredTransactions = [];
+    let currentPage = 1;
+    const itemsPerPage = 15;
+    let sortField = 'tCode';
+    let sortDirection = 'asc';
+    let currentExcelFile = null;
+
+    // Sample data
+    const sampleTransactions = [
+        { id: 1, tCode: "MM01", tName: "Material Master Create", module: "MM", useFor: "Create new material master records", formatFile: null, formatName: null, formatData: null },
+        { id: 2, tCode: "VA01", tName: "Sales Order Create", module: "SD", useFor: "Create sales orders", formatFile: null, formatName: null, formatData: null },
+        { id: 3, tCode: "F-02", tName: "Post Document", module: "FI", useFor: "Post financial documents", formatFile: null, formatName: null, formatData: null }
+    ];
+
+    function loadTransactions() {
+        const saved = localStorage.getItem('sapTransactions');
+        if (saved) {
+            transactions = JSON.parse(saved);
+        } else {
+            transactions = sampleTransactions;
+            saveTransactions();
+        }
+        applyFilters();
+        updateStats();
+    }
+
+    function saveTransactions() {
+        localStorage.setItem('sapTransactions', JSON.stringify(transactions));
+    }
+
+    function updateStats() {
+        const modules = [...new Set(transactions.map(t => t.module))];
+        const formatsCount = transactions.filter(t => t.formatData).length;
+        document.getElementById('totalTransactions').innerText = transactions.length;
+        document.getElementById('totalModules').innerText = modules.length;
+        document.getElementById('totalFormats').innerText = formatsCount;
+    }
+
+    // File upload handling for new transaction
+    document.getElementById('uploadArea')?.addEventListener('click', () => {
+        document.getElementById('excelFile').click();
+    });
+
+    document.getElementById('excelFile')?.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentExcelFile = {
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(2) + ' KB',
+                    data: evt.target.result
+                };
+                document.getElementById('fileInfo').innerHTML = `<i class="fas fa-check-circle"></i> ${file.name} (${currentExcelFile.size})`;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function addTransaction() {
+        const tCode = document.getElementById('tCode').value.trim().toUpperCase();
+        const tName = document.getElementById('tName').value.trim();
+        const module = document.getElementById('module').value;
+        const useFor = document.getElementById('useFor').value.trim();
+
+        if (!tCode || !tName || !module) {
+            alert('Please fill required fields: Transaction Code, Name, and SAP Module');
+            return;
+        }
+
+        if (transactions.some(t => t.tCode === tCode)) {
+            alert(`Transaction code ${tCode} already exists!`);
+            return;
+        }
+
+        const newTransaction = {
+            id: Date.now(),
+            tCode: tCode,
+            tName: tName,
+            module: module,
+            useFor: useFor,
+            formatFile: currentExcelFile ? currentExcelFile.name : null,
+            formatData: currentExcelFile ? currentExcelFile.data : null,
+            formatSize: currentExcelFile ? currentExcelFile.size : null
+        };
+
+        transactions.push(newTransaction);
+        saveTransactions();
+        applyFilters();
+        updateStats();
+
+        // Clear form
+        document.getElementById('tCode').value = '';
+        document.getElementById('tName').value = '';
+        document.getElementById('module').value = '';
+        document.getElementById('useFor').value = '';
+        document.getElementById('fileInfo').innerHTML = '';
+        currentExcelFile = null;
+        document.getElementById('excelFile').value = '';
+
+        alert('Transaction added successfully!');
+    }
+
+    function openUploadModal(id) {
+        const transaction = transactions.find(t => t.id === id);
+        if (transaction) {
+            document.getElementById('uploadTransactionId').value = id;
+            document.getElementById('uploadTransactionName').innerText = `${transaction.tCode} - ${transaction.tName}`;
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+    }
+
+    function saveUploadedFormat() {
+        const id = parseInt(document.getElementById('uploadTransactionId').value);
+        const fileInput = document.getElementById('uploadExcelFile');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert('Please select an Excel file');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                transaction.formatFile = file.name;
+                transaction.formatData = evt.target.result;
+                transaction.formatSize = (file.size / 1024).toFixed(2) + ' KB';
+                saveTransactions();
+                applyFilters();
+                updateStats();
+                closeUploadModal();
+                alert('Format file uploaded successfully!');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function downloadFormat(id) {
+        const transaction = transactions.find(t => t.id === id);
+        if (transaction && transaction.formatData) {
+            const link = document.createElement('a');
+            link.download = transaction.formatFile;
+            link.href = transaction.formatData;
+            link.click();
+        } else {
+            alert('No format file available for this transaction');
+        }
+    }
+
+    function deleteFormat(id) {
+        if (confirm('Remove the format file from this transaction?')) {
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                transaction.formatFile = null;
+                transaction.formatData = null;
+                transaction.formatSize = null;
+                saveTransactions();
+                applyFilters();
+                updateStats();
+                alert('Format file removed successfully!');
+            }
+        }
+    }
+
+    function deleteTransaction(id) {
+        if (confirm('Are you sure you want to delete this transaction?')) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            applyFilters();
+            updateStats();
+        }
+    }
+
+    function viewFormat(id) {
+        const transaction = transactions.find(t => t.id === id);
+        if (transaction && transaction.formatData) {
+            // Create a temporary link to download and view
+            const link = document.createElement('a');
+            link.download = transaction.formatFile;
+            link.href = transaction.formatData;
+            link.click();
+        } else if (transaction && !transaction.formatData) {
+            alert('No format file uploaded for this transaction. Please upload a format file first.');
+        }
+    }
+
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const moduleFilter = document.getElementById('filterModule').value;
+
+        filteredTransactions = transactions.filter(transaction => {
+            const matchesSearch = searchTerm === '' ||
+                transaction.tCode.toLowerCase().includes(searchTerm) ||
+                transaction.tName.toLowerCase().includes(searchTerm);
+            const matchesModule = moduleFilter === '' || transaction.module === moduleFilter;
+            return matchesSearch && matchesModule;
+        });
+
+        filteredTransactions.sort((a, b) => {
+            let aVal = a[sortField] || '';
+            let bVal = b[sortField] || '';
+            if (sortDirection === 'asc') {
+                return aVal > bVal ? 1 : -1;
+            } else {
+                return aVal < bVal ? 1 : -1;
+            }
+        });
+
+        currentPage = 1;
+        renderTable();
+        renderPagination();
+    }
+
+    function sortBy(field) {
+        if (sortField === field) {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortField = field;
+            sortDirection = 'asc';
+        }
+        applyFilters();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('transactionsTableBody');
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const pageTransactions = filteredTransactions.slice(start, end);
+
+        if (pageTransactions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No transactions found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = pageTransactions.map(transaction => {
+            const hasFormat = transaction.formatData ? true : false;
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(transaction.tCode)}</strong></td>
+                    <td>${escapeHtml(transaction.tName)}</td>
+                    <td><span style="background: #bee3f8; padding: 2px 8px; border-radius: 12px;">${transaction.module}</span></td>
+                    <td>${escapeHtml(transaction.useFor) || '-'}</td>
+                    <td>
+                        ${hasFormat ?
+                            `<span class="file-badge"><i class="fas fa-file-excel"></i> ${transaction.formatFile}</span>` :
+                            `<span class="no-file">No format uploaded</span>`}
+                    </td>
+                    <td class="action-buttons">
+                        <button class="view-btn" onclick="viewFormat(${transaction.id})" title="View/Download Format">
+                            <i class="fas fa-eye"></i> Review
+                        </button>
+                        <button class="download-format-btn" onclick="downloadFormat(${transaction.id})" title="Download Format File" ${!hasFormat ? 'disabled style="opacity:0.5;"' : ''}>
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        <button class="upload-format-btn" onclick="openUploadModal(${transaction.id})" title="Upload/Update Format File">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                        ${hasFormat ? `<button class="delete-btn" onclick="deleteFormat(${transaction.id})" title="Remove Format File"><i class="fas fa-trash"></i> Remove</button>` : ''}
+                        <button class="delete-btn" onclick="deleteTransaction(${transaction.id})" title="Delete Transaction">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+        const paginationDiv = document.getElementById('pagination');
+
+        if (totalPages <= 1) {
+            paginationDiv.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+        for (let i = 1; i <= totalPages; i++) {
+            html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        }
+        paginationDiv.innerHTML = html;
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        renderTable();
+        renderPagination();
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterModule').value = '';
+        applyFilters();
+    }
+
+    function exportToExcel() {
+        const exportData = filteredTransactions.map(t => ({
+            'Transaction Code': t.tCode,
+            'Transaction Name': t.tName,
+            'SAP Module': t.module,
+            'Use For': t.useFor || '',
+            'Format File': t.formatFile || 'No file',
+            'Format Size': t.formatSize || '-'
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'SAP Transactions');
+        XLSX.writeFile(wb, `SAP_Transactions_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+    }
+
+    function closeUploadModal() {
+        document.getElementById('uploadModal').style.display = 'none';
+        document.getElementById('uploadExcelFile').value = '';
+        document.getElementById('uploadFileInfo').innerHTML = '';
+    }
+
+    // Upload modal file handling
+    document.getElementById('uploadFormatArea')?.addEventListener('click', () => {
+        document.getElementById('uploadExcelFile').click();
+    });
+
+    document.getElementById('uploadExcelFile')?.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            document.getElementById('uploadFileInfo').innerHTML = `<i class="fas fa-check-circle"></i> ${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+        }
+    });
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Initialize
+    loadTransactions();
+</script>

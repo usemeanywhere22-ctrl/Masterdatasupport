@@ -1,0 +1,728 @@
+﻿@page
+@model Master_Data_Support.Pages.BarcodeCheckModel
+@{
+    ViewData["Title"] = "Barcode Check Service - Master Data Support";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barcode Check Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 8px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+            .nav-link.active {
+                background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+                color: white;
+            }
+
+            .nav-link:not(.active) {
+                color: #4a5568;
+                background: #f7fafc;
+            }
+
+                .nav-link:not(.active):hover {
+                    background: #e2e8f0;
+                }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .page-header p {
+                opacity: 0.95;
+            }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            background: #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+            .upload-area:hover {
+                border-color: #ed8936;
+                background: #fff5eb;
+            }
+
+            .upload-area i {
+                font-size: 3rem;
+                color: #ed8936;
+                margin-bottom: 1rem;
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                color: #2d3748;
+            }
+
+            .form-group input, .form-group select {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+            }
+
+                .form-group input:focus, .form-group select:focus {
+                    outline: none;
+                    border-color: #ed8936;
+                    box-shadow: 0 0 0 3px rgba(237,137,54,0.1);
+                }
+
+        .check-btn {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+            .check-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(237,137,54,0.3);
+            }
+
+        .result-card {
+            background: #f7fafc;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .result-item {
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+
+            .result-item.valid {
+                border-left-color: #48bb78;
+            }
+
+            .result-item.invalid {
+                border-left-color: #f56565;
+            }
+
+        .result-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-valid {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-invalid {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            flex: 1;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 1rem;
+            color: white;
+            text-decoration: none;
+        }
+
+            .back-home:hover {
+                text-decoration: underline;
+            }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 80px;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .btn-excel {
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-excel:hover {
+                background: #38a169;
+                transform: translateY(-2px);
+            }
+
+        .info-box {
+            background: #e6f2ff;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #ed8936;
+        }
+
+        .correct-barcode {
+            background: #c6f6d5;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #22543d;
+            display: inline-block;
+        }
+
+        .wrong-check {
+            background: #fed7d7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #742a2a;
+            font-weight: bold;
+        }
+
+        .correct-check {
+            background: #c6f6d5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #22543d;
+            font-weight: bold;
+        }
+
+        /* Scrollable Results Container */
+        .scrollable-results {
+            max-height: 500px;
+            overflow-y: auto;
+            overflow-x: auto;
+            margin-top: 1rem;
+            padding-right: 0.5rem;
+            scroll-behavior: smooth;
+        }
+
+            .scrollable-results::-webkit-scrollbar {
+                width: 8px;
+                height: 8px;
+            }
+
+            .scrollable-results::-webkit-scrollbar-track {
+                background: #e2e8f0;
+                border-radius: 4px;
+            }
+
+            .scrollable-results::-webkit-scrollbar-thumb {
+                background: #ed8936;
+                border-radius: 4px;
+            }
+
+                .scrollable-results::-webkit-scrollbar-thumb:hover {
+                    background: #dd6b20;
+                }
+
+        .scroll-indicator {
+            text-align: center;
+            padding: 8px;
+            background: #fef5e7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #744210;
+        }
+
+            .scroll-indicator i {
+                margin-right: 5px;
+            }
+
+        @@media (max-width: 768px) {
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+
+            .scrollable-results {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-database"></i> Master Data Support</div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/ZM-Barcode" class="nav-link">ZM Barcode</a>
+            <a href="/Main-Barcode" class="nav-link">Main Barcode</a>
+            <a href="/Barcode-Check" class="nav-link active">Barcode Check</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-check-circle"></i> Barcode Check Service</h1>
+            <p>Verify barcode check digits using <strong>GS1 Standard Algorithm</strong> (Modulo 10)</p>
+        </div>
+
+        <div class="form-card">
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>How check digit calculation works (GS1 Standard):</strong><br>
+                1. Starting from the rightmost digit (excluding check digit), multiply digits in odd positions by 3 and even positions by 1<br>
+                2. Sum all results<br>
+                3. Check digit = (10 - (sum mod 10)) mod 10
+            </div>
+
+            <!-- Excel Upload Section -->
+            <div class="upload-area" id="checkUploadArea">
+                <i class="fas fa-file-excel"></i>
+                <h4>Upload Excel File for Batch Verification</h4>
+                <p>Upload Excel with barcode numbers (Column: Barcode, Code, or Value)</p>
+                <input type="file" id="checkExcelFile" accept=".xlsx, .xls, .csv" style="display: none;">
+                <div class="file-info" id="checkFileInfo"></div>
+            </div>
+
+            <!-- Single Check Section -->
+            <div class="form-group">
+                <label for="checkData">Or Enter Single Barcode Number to Check</label>
+                <input type="text" id="checkData" placeholder="Enter barcode (e.g., 2800002125439, 8901234567890)" />
+                <small style="color: #718096; display: block; margin-top: 5px;">Enter 8-14 digit barcode number</small>
+            </div>
+
+            <button class="check-btn" onclick="checkBarcode()">
+                <i class="fas fa-search"></i> Verify Barcode
+            </button>
+
+            <div id="singleResult" class="result-card" style="display: none;"></div>
+            <div id="batchResults" style="margin-top: 2rem;"></div>
+        </div>
+        <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+
+    <script>
+        let batchResults = [];
+        let batchData = [];
+
+        // GS1 Standard Check Digit Calculation (Modulo 10)
+        function calculateGS1CheckDigit(barcodeWithoutCheck) {
+            const digits = barcodeWithoutCheck.toString().split('').map(Number);
+            let sum = 0;
+            for (let i = digits.length - 1, position = 1; i >= 0; i--, position++) {
+                sum += digits[i] * (position % 2 === 1 ? 3 : 1);
+            }
+            return (10 - (sum % 10)) % 10;
+        }
+
+        // Validate full barcode with check digit
+        function validateBarcodeWithCheckDigit(fullBarcode) {
+            const barcodeStr = fullBarcode.toString().trim();
+            if (!/^\d+$/.test(barcodeStr)) {
+                return {
+                    valid: false,
+                    message: 'Barcode must contain only digits',
+                    inputBarcode: fullBarcode
+                };
+            }
+
+            if (barcodeStr.length < 8 || barcodeStr.length > 14) {
+                return {
+                    valid: false,
+                    message: 'Barcode length should be between 8 and 14 digits',
+                    inputBarcode: fullBarcode
+                };
+            }
+
+            const barcodeWithoutCheck = barcodeStr.slice(0, -1);
+            const providedCheckDigit = parseInt(barcodeStr.slice(-1));
+            const calculatedCheckDigit = calculateGS1CheckDigit(barcodeWithoutCheck);
+            const correctBarcode = barcodeWithoutCheck + calculatedCheckDigit;
+
+            if (providedCheckDigit === calculatedCheckDigit) {
+                return {
+                    valid: true,
+                    status: 'VALID ✓',
+                    message: 'Check digit is correct!',
+                    inputBarcode: fullBarcode,
+                    barcodeWithoutCheck: barcodeWithoutCheck,
+                    providedCheckDigit: providedCheckDigit,
+                    calculatedCheckDigit: calculatedCheckDigit,
+                    correctBarcode: correctBarcode,
+                    isCorrect: true
+                };
+            } else {
+                return {
+                    valid: false,
+                    status: 'INVALID ✗',
+                    message: `Check digit is WRONG! Should be ${calculatedCheckDigit}`,
+                    inputBarcode: fullBarcode,
+                    barcodeWithoutCheck: barcodeWithoutCheck,
+                    providedCheckDigit: providedCheckDigit,
+                    calculatedCheckDigit: calculatedCheckDigit,
+                    correctBarcode: correctBarcode,
+                    isCorrect: false
+                };
+            }
+        }
+
+        // Single barcode check
+        function checkBarcode() {
+            const barcodeData = document.getElementById('checkData').value.trim();
+            const resultDiv = document.getElementById('singleResult');
+
+            if (!barcodeData) {
+                alert('Please enter barcode number to check');
+                return;
+            }
+
+            const result = validateBarcodeWithCheckDigit(barcodeData);
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                        <div class="result-item ${result.valid ? 'valid' : 'invalid'}">
+                            <div class="result-badge ${result.valid ? 'badge-valid' : 'badge-invalid'}">
+                                <i class="fas ${result.valid ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                ${result.status}
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td style="padding: 8px; font-weight: 600; width: 200px;">Input Barcode:</td>
+                                    <td style="padding: 8px;"><code>${result.inputBarcode}</code></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td style="padding: 8px; font-weight: 600;">Barcode without Check Digit:</td>
+                                    <td style="padding: 8px;"><code>${result.barcodeWithoutCheck}</code></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td style="padding: 8px; font-weight: 600;">Provided Check Digit:</td>
+                                    <td style="padding: 8px;"><span class="${result.isCorrect ? 'correct-check' : 'wrong-check'}">${result.providedCheckDigit}</span></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td style="padding: 8px; font-weight: 600;">Correct Check Digit (Calculated):</td>
+                                    <td style="padding: 8px;"><span class="correct-check">${result.calculatedCheckDigit}</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px; font-weight: 600; background: #f0fdf4;">✅ CORRECT BARCODE:</td>
+                                    <td style="padding: 8px; background: #f0fdf4;"><code class="correct-barcode" style="font-size: 1.1rem;">${result.correctBarcode}</code></td>
+                                </tr>
+                            </table>
+                            <div style="margin-top: 10px; padding: 8px; background: #fef5e7; border-radius: 8px;">
+                                <strong>Result:</strong> ${result.message}
+                            </div>
+                        </div>
+                    `;
+        }
+
+        // Read Excel file
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        resolve(jsonData);
+                    } catch (error) { reject(error); }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // Extract barcodes from Excel
+        function extractBarcodesFromExcel(data) {
+            const barcodes = [];
+            let startRow = 0;
+            if (data.length > 0 && data[0][0] && isNaN(parseInt(data[0][0]))) {
+                startRow = 1;
+            }
+            for (let i = startRow; i < data.length; i++) {
+                const row = data[i];
+                if (row && row.length > 0) {
+                    let barcode = row[0];
+                    if (barcode !== undefined && barcode !== null && barcode !== '') {
+                        const barcodeStr = barcode.toString().trim();
+                        if (/^\d+$/.test(barcodeStr)) {
+                            barcodes.push(barcodeStr);
+                        }
+                    }
+                }
+            }
+            return barcodes;
+        }
+
+        // Handle Excel upload
+        document.getElementById('checkUploadArea').addEventListener('click', () => document.getElementById('checkExcelFile').click());
+        document.getElementById('checkExcelFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const fileInfo = document.getElementById('checkFileInfo');
+
+            fileInfo.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing ${file.name}...`;
+
+            try {
+                const data = await readExcelFile(file);
+                const barcodes = extractBarcodesFromExcel(data);
+                batchData = barcodes;
+
+                fileInfo.innerHTML = `<i class="fas fa-check-circle"></i> Loaded ${barcodes.length} barcodes from ${file.name}`;
+
+                if (barcodes.length > 0) {
+                    verifyBatchBarcodes();
+                } else {
+                    fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> No valid barcodes found in the file.`;
+                }
+            } catch (error) {
+                fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${error.message}`;
+            }
+        });
+
+        // Verify batch barcodes
+        function verifyBatchBarcodes() {
+            const batchDiv = document.getElementById('batchResults');
+            let validCount = 0;
+            let invalidCount = 0;
+            const results = [];
+
+            for (let barcode of batchData) {
+                const result = validateBarcodeWithCheckDigit(barcode);
+                results.push(result);
+                if (result.valid) validCount++;
+                else invalidCount++;
+            }
+
+            // Generate results HTML with scrollable container
+            let resultsHtml = `
+                        <div class="result-card">
+                            <div class="button-group" style="position: relative; top: 0;">
+                                <h4><i class="fas fa-download"></i> Download Options</h4>
+                                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                    <button class="btn-excel" onclick="downloadBatchResultsAsExcel()">
+                                        <i class="fas fa-file-excel"></i> Download Excel Report (with Correct Barcode)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="stats">
+                                <div class="stat"><div class="stat-number" style="color:#48bb78">${validCount}</div><div>Valid</div></div>
+                                <div class="stat"><div class="stat-number" style="color:#f56565">${invalidCount}</div><div>Invalid</div></div>
+                                <div class="stat"><div class="stat-number">${results.length}</div><div>Total</div></div>
+                                <div class="stat"><div class="stat-number">${Math.round((validCount / results.length) * 100)}%</div><div>Pass Rate</div></div>
+                            </div>
+                            <h4>Batch Verification Results <span style="font-size: 0.85rem; color: #718096;">(Scroll to view all ${results.length} results)</span></h4>
+                            <div class="scroll-indicator">
+                                <i class="fas fa-arrow-down"></i> Scroll down to see more results <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="scrollable-results" id="scrollableResults">
+                    `;
+
+            for (let item of results) {
+                resultsHtml += `
+                            <div class="result-item ${item.valid ? 'valid' : 'invalid'}">
+                                <div class="result-badge ${item.valid ? 'badge-valid' : 'badge-invalid'}">
+                                    <i class="fas ${item.valid ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                    ${item.status}
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr><td style="padding: 4px; font-weight: 600; width: 200px;">Input Barcode:</td><td style="padding: 4px;"><code>${item.inputBarcode}</code></td></tr>
+                                    <tr><td style="padding: 4px; font-weight: 600;">Provided Check Digit:</td><td style="padding: 4px;"><span class="${item.isCorrect ? 'correct-check' : 'wrong-check'}">${item.providedCheckDigit}</span></td></tr>
+                                    <tr><td style="padding: 4px; font-weight: 600;">Correct Check Digit:</td><td style="padding: 4px;"><span class="correct-check">${item.calculatedCheckDigit}</span></td></tr>
+                                    <tr><td style="padding: 4px; font-weight: 600; background: #f0fdf4;">✅ CORRECT BARCODE:</td><td style="padding: 4px; background: #f0fdf4;"><code class="correct-barcode">${item.correctBarcode}</code></td></tr>
+                                </table>
+                                <div style="margin-top: 8px; padding: 6px; background: #fef5e7; border-radius: 6px; font-size: 0.9rem;">
+                                    ${item.message}
+                                </div>
+                            </div>
+                        `;
+            }
+
+            resultsHtml += `
+                            </div>
+                        </div>
+                    `;
+
+            batchDiv.innerHTML = resultsHtml;
+            batchResults = results;
+        }
+
+        function downloadBatchResultsAsExcel() {
+            if (!batchResults || batchResults.length === 0) {
+                alert('No results to download. Please verify barcodes first.');
+                return;
+            }
+
+            const excelData = batchResults.map(item => ({
+                'Input Barcode': item.inputBarcode,
+                'Status': item.status,
+                'Result Message': item.message,
+                'Barcode Without Check Digit': item.barcodeWithoutCheck,
+                'Provided Check Digit': item.providedCheckDigit,
+                'Correct Check Digit (Calculated)': item.calculatedCheckDigit,
+                '✅ CORRECT BARCODE (Full 13-digit)': item.correctBarcode,
+                'Is Input Correct?': item.isCorrect ? 'Yes ✓' : 'No ✗',
+                'Verified Date': new Date().toLocaleString()
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(excelData);
+            ws['!cols'] = [
+                { wch: 20 },  // Input Barcode
+                { wch: 12 },  // Status
+                { wch: 45 },  // Result Message
+                { wch: 22 },  // Barcode Without Check Digit
+                { wch: 18 },  // Provided Check Digit
+                { wch: 22 },  // Correct Check Digit
+                { wch: 32 },  // CORRECT BARCODE
+                { wch: 15 },  // Is Input Correct?
+                { wch: 20 }   // Verified Date
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Barcode Verification Results');
+            XLSX.writeFile(wb, `Barcode-Verification-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+
+            alert('Excel file downloaded with CORRECT BARCODE column!');
+        }
+
+        // Enter key support
+        document.getElementById('checkData')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkBarcode();
+        });
+    </script>
+</body>
+</html>

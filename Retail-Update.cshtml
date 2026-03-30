@@ -1,0 +1,658 @@
+﻿@page
+@model Master_Data_Support.Pages.RetailUpdateModel
+@{
+    ViewData["Title"] = "Retail Update - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .retail-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .retail-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .retail-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+        .retail-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .retail-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+    .upload-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .upload-area {
+        border: 2px dashed #cbd5e0;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        background: #f7fafc;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #fef5e7;
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+    .file-info {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        background: #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .stat-label {
+        color: #718096;
+        margin-top: 0.5rem;
+    }
+
+    .unique-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .unique-values-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .value-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .value-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+
+        .value-badge.active {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+    .data-table-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .data-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .data-table-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .download-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .download-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+        .data-table th, .data-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .data-table td.number-format {
+            text-align: right;
+            font-family: monospace;
+        }
+
+    .summary-card {
+        background: #f7fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .summary-item {
+        text-align: center;
+        padding: 0.5rem;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .column-n-note {
+        background: #fef5e7;
+        padding: 0.5rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+        color: #744210;
+        display: inline-block;
+    }
+
+    @@media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .data-table {
+            font-size: 0.75rem;
+        }
+
+        .data-table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .unique-values-grid {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    }
+</style>
+
+<div class="retail-wrapper">
+    <div class="retail-container">
+        <div class="retail-header">
+            <h1><i class="fas fa-store"></i> Retail Update</h1>
+            <p>Upload Excel file - View L, M, N, O, P columns together for each value in Column Q</p>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-file-excel"></i>
+                <h4>Click to Upload Excel File</h4>
+                <p>Upload .xlsx, .xls, or .csv file</p>
+                <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" style="display: none;">
+                <div class="file-info" id="fileInfo"></div>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalRows">0</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="uniqueValues">0</div>
+                <div class="stat-label">Unique Values in Q Column</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="displayColumns">L, M, N, O, P</div>
+                <div class="stat-label">Displaying Columns Together</div>
+            </div>
+        </div>
+
+        <div class="unique-section" id="uniqueSection" style="display: none;">
+            <div class="section-title">
+                <i class="fas fa-tags"></i> Values in Column Q - Click to View Data
+            </div>
+            <div class="unique-values-grid" id="uniqueValuesGrid"></div>
+            <p style="color: #718096; font-size: 0.85rem; margin-top: 0.5rem;">
+                <i class="fas fa-info-circle"></i> Click on any value to view L, M, N, O, P column data together
+            </p>
+        </div>
+
+        <div id="dataTableContainer" style="display: none;">
+            <div class="data-table-section">
+                <div class="data-table-header">
+                    <div class="data-table-title">
+                        <i class="fas fa-table"></i> Data for: <span id="currentSubject">-</span>
+                        <span style="font-size: 0.85rem; color: #718096;" id="recordCount"></span>
+                    </div>
+                    <button class="download-btn" onclick="downloadCurrentData()">
+                        <i class="fas fa-download"></i> Download as Excel
+                    </button>
+                </div>
+                <div class="column-n-note" id="columnNNote" style="display: none;">
+                    <i class="fas fa-info-circle"></i> Column N values are formatted with 2 decimal places
+                </div>
+                <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                    <table class="data-table" id="dataTable">
+                        <thead id="tableHeader"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="summary-card" id="summaryCard" style="display: none;">
+                    <div class="section-title" style="font-size: 1rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-chart-bar"></i> Column Summary
+                    </div>
+                    <div class="summary-grid" id="summaryGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let excelData = [];
+    let headers = [];
+    let columnIndices = {};
+    let qColumnValues = [];
+    let qColumnIndex = -1;
+    let currentData = [];
+    let currentSubjectValue = '';
+
+    const displayColumns = ['L', 'M', 'N', 'O', 'P'];
+    let displayColumnIndices = {};
+    let displayColumnNames = {};
+
+    function formatToTwoDecimals(value) {
+        if (value === undefined || value === null || value === '') return '';
+        const num = parseFloat(value);
+        if (isNaN(num)) return value;
+        return num.toFixed(2);
+    }
+
+    function isNumeric(value) {
+        if (value === undefined || value === null || value === '') return false;
+        return !isNaN(parseFloat(value)) && isFinite(value);
+    }
+
+    document.getElementById('uploadArea').addEventListener('click', () => {
+        document.getElementById('excelFile').click();
+    });
+
+    document.getElementById('excelFile').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const fileInfo = document.getElementById('fileInfo');
+        fileInfo.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing ${file.name}...`;
+
+        try {
+            const data = await readExcelFile(file);
+            excelData = data.data;
+            headers = data.headers;
+
+            headers.forEach((header, index) => {
+                const letter = getColumnLetter(index);
+                columnIndices[letter] = index;
+            });
+
+            qColumnIndex = columnIndices['Q'];
+
+            if (qColumnIndex === undefined) {
+                fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Column Q not found. Available: ${Object.keys(columnIndices).join(', ')}`;
+                return;
+            }
+
+            const qValues = excelData.map(row => row[qColumnIndex]).filter(v => v !== undefined && v !== null && v !== '');
+            const uniqueValues = [...new Set(qValues.map(v => String(v).trim()))].sort();
+            qColumnValues = uniqueValues;
+
+            displayColumns.forEach(col => {
+                if (columnIndices[col] !== undefined) {
+                    displayColumnIndices[col] = columnIndices[col];
+                    displayColumnNames[col] = headers[columnIndices[col]] || `Column ${col}`;
+                }
+            });
+
+            if (displayColumnIndices['N'] !== undefined) {
+                document.getElementById('columnNNote').style.display = 'block';
+            }
+
+            document.getElementById('totalRows').innerText = excelData.length;
+            document.getElementById('uniqueValues').innerText = uniqueValues.length;
+            document.getElementById('statsGrid').style.display = 'grid';
+
+            const uniqueGrid = document.getElementById('uniqueValuesGrid');
+            uniqueGrid.innerHTML = uniqueValues.map(val => `
+                    <div class="value-badge" onclick="showDataForValue('${val.replace(/'/g, "\\'")}')">
+                        ${val} <span style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 12px; margin-left: 8px;">${qValues.filter(v => String(v).trim() === val).length}</span>
+                    </div>
+                `).join('');
+
+            document.getElementById('uniqueSection').style.display = 'block';
+
+            fileInfo.innerHTML = `
+                    <i class="fas fa-check-circle"></i> Loaded ${excelData.length} records<br>
+                    <small>Column Q: ${uniqueValues.length} unique values | Columns found: ${Object.keys(displayColumnIndices).join(', ')}</small>
+                    ${displayColumnIndices['N'] !== undefined ? '<br><small style="color: #48bb78;">✓ Column N will be formatted with 2 decimal places</small>' : ''}
+                `;
+
+        } catch (error) {
+            fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${error.message}`;
+        }
+    });
+
+    function readExcelFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                    if (jsonData.length === 0) {
+                        reject(new Error('File is empty'));
+                        return;
+                    }
+
+                    const headers = jsonData[0].map(h => h || `Column_${jsonData[0].indexOf(h)}`);
+                    const rows = jsonData.slice(1).filter(row => row.some(cell => cell !== undefined && cell !== null && cell !== ''));
+
+                    resolve({ headers, data: rows });
+                } catch (error) {
+                    reject(error);
+                }
+            };
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    function getColumnLetter(index) {
+        let letter = '';
+        while (index >= 0) {
+            letter = String.fromCharCode(65 + (index % 26)) + letter;
+            index = Math.floor(index / 26) - 1;
+        }
+        return letter;
+    }
+
+    function showDataForValue(value) {
+        const filteredData = excelData.filter(row => {
+            const cellValue = row[qColumnIndex];
+            return cellValue !== undefined && cellValue !== null && String(cellValue).trim() === value;
+        });
+
+        if (filteredData.length === 0) {
+            alert(`No data found for "${value}"`);
+            return;
+        }
+
+        currentData = filteredData;
+        currentSubjectValue = value;
+
+        document.querySelectorAll('.value-badge').forEach(badge => {
+            badge.classList.remove('active');
+            if (badge.innerText.trim().startsWith(value)) {
+                badge.classList.add('active');
+            }
+        });
+
+        displayTable(value, filteredData);
+    }
+
+    function displayTable(subjectValue, data) {
+        const tableHeader = document.getElementById('tableHeader');
+        const tableBody = document.getElementById('tableBody');
+        const currentSubject = document.getElementById('currentSubject');
+        const recordCount = document.getElementById('recordCount');
+        const dataContainer = document.getElementById('dataTableContainer');
+
+        currentSubject.innerText = subjectValue;
+        recordCount.innerText = `(${data.length} records)`;
+
+        const headersList = [];
+
+        for (const col of displayColumns) {
+            if (displayColumnIndices[col] !== undefined) {
+                headersList.push({
+                    letter: col,
+                    name: displayColumnNames[col],
+                    index: displayColumnIndices[col]
+                });
+            }
+        }
+
+        if (headersList.length === 0) {
+            tableHeader.innerHTML = '<tr><th>No columns found</th></tr>';
+            tableBody.innerHTML = '<tr><td class="no-data">Columns L, M, N, O, P not found in the Excel file</td></tr>';
+            dataContainer.style.display = 'block';
+            document.getElementById('summaryCard').style.display = 'none';
+            return;
+        }
+
+        tableHeader.innerHTML = '<tr>' + headersList.map(h => {
+            if (h.letter === 'N') {
+                return `<th>${h.letter} - ${h.name}<br><span style="font-size: 0.7rem; font-weight: normal; color: #48bb78;">(2 decimals)</span></th>`;
+            }
+            return `<th>${h.letter} - ${h.name}</th>`;
+        }).join('') + '</tr>';
+
+        tableBody.innerHTML = data.map(row => {
+            return '<tr>' + headersList.map(h => {
+                let value = row[h.index];
+                if (value === undefined || value === null) value = '';
+
+                if (h.letter === 'N') {
+                    const formattedValue = formatToTwoDecimals(value);
+                    const isNumericValue = isNumeric(value);
+                    return `<td class="${isNumericValue ? 'number-format' : ''}">${formattedValue}</td>`;
+                }
+                return `<td>${value}</td>`;
+            }).join('') + '</tr>';
+        }).join('');
+
+        const summaryGrid = document.getElementById('summaryGrid');
+        const summaryData = {};
+
+        headersList.forEach(h => {
+            const values = data.map(row => row[h.index]).filter(v => v !== undefined && v !== null && v !== '');
+            const uniqueCount = [...new Set(values.map(String))].length;
+
+            if (h.letter === 'N') {
+                const numericValues = values.filter(v => isNumeric(v)).map(v => parseFloat(v));
+                const sum = numericValues.reduce((a, b) => a + b, 0);
+                const avg = numericValues.length > 0 ? sum / numericValues.length : 0;
+                summaryData[h.letter] = {
+                    total: values.length,
+                    unique: uniqueCount,
+                    sum: sum.toFixed(2),
+                    avg: avg.toFixed(2)
+                };
+            } else {
+                summaryData[h.letter] = {
+                    total: values.length,
+                    unique: uniqueCount
+                };
+            }
+        });
+
+        summaryGrid.innerHTML = headersList.map(h => {
+            if (h.letter === 'N' && summaryData[h.letter].sum) {
+                return `
+                        <div class="summary-item">
+                            <div class="summary-value">${summaryData[h.letter].total}</div>
+                            <div style="font-size: 0.75rem; color: #718096;">Column ${h.letter}</div>
+                            <div style="font-size: 0.7rem; color: #48bb78;">${summaryData[h.letter].unique} unique</div>
+                            <div style="font-size: 0.7rem; color: #667eea;">Sum: ${summaryData[h.letter].sum}</div>
+                            <div style="font-size: 0.7rem; color: #9b59b6;">Avg: ${summaryData[h.letter].avg}</div>
+                        </div>
+                    `;
+            }
+            return `
+                    <div class="summary-item">
+                        <div class="summary-value">${summaryData[h.letter].total}</div>
+                        <div style="font-size: 0.75rem; color: #718096;">Column ${h.letter}</div>
+                        <div style="font-size: 0.7rem; color: #48bb78;">${summaryData[h.letter].unique} unique</div>
+                    </div>
+                `;
+        }).join('');
+
+        dataContainer.style.display = 'block';
+        document.getElementById('summaryCard').style.display = 'block';
+        dataContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function downloadCurrentData() {
+        if (currentData.length === 0) {
+            alert('No data to download');
+            return;
+        }
+
+        const availableColumns = [];
+
+        for (const col of displayColumns) {
+            if (displayColumnIndices[col] !== undefined) {
+                availableColumns.push({
+                    letter: col,
+                    name: displayColumnNames[col],
+                    index: displayColumnIndices[col]
+                });
+            }
+        }
+
+        if (availableColumns.length === 0) {
+            alert('No data columns available');
+            return;
+        }
+
+        const excelRows = [];
+        excelRows.push(availableColumns.map(c => `${c.letter} - ${c.name}`));
+
+        currentData.forEach(row => {
+            const rowData = availableColumns.map(c => {
+                let value = row[c.index];
+                if (value === undefined || value === null) return '';
+
+                if (c.letter === 'N') {
+                    const num = parseFloat(value);
+                    if (!isNaN(num)) {
+                        return num.toFixed(2);
+                    }
+                }
+                return value;
+            });
+            excelRows.push(rowData);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(excelRows);
+        ws['!cols'] = availableColumns.map(() => ({ wch: 20 }));
+
+        const wb = XLSX.utils.book_new();
+        const sheetName = currentSubjectValue.substring(0, 31);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+
+        const fileName = `${currentSubjectValue}_data.xlsx`;
+        XLSX.writeFile(wb, fileName);
+
+        alert(`Downloaded ${currentData.length} records for "${currentSubjectValue}"`);
+    }
+</script>

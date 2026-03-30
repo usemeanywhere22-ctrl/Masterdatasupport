@@ -1,0 +1,722 @@
+﻿@page
+@model Master_Data_Support.Pages.TeamWorkModel
+@{
+    ViewData["Title"] = "Team Work - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .team-work-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .team-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Header Section */
+    .team-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .team-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .team-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    /* Members Grid */
+    .members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .member-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .member-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .member-card.active {
+        border: 3px solid #667eea;
+        background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+    }
+
+    .member-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+
+    .member-avatar i {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .member-card h3 {
+        text-align: center;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+    }
+
+    .member-role {
+        text-align: center;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .member-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .stat-badge {
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        color: #718096;
+    }
+
+    /* Job Assignment Section */
+    .job-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .job-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #4a5568;
+        font-size: 0.85rem;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+
+    .assign-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        height: 42px;
+    }
+
+    .assign-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+    }
+
+    /* Tasks Table */
+    .tasks-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 6px 16px;
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+    }
+
+    .tasks-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow-x: auto;
+        display: block;
+    }
+
+    .tasks-table th, .tasks-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .tasks-table th {
+        background: #f7fafc;
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-pending { background: #feebc8; color: #744210; }
+    .status-in-progress { background: #c6f6d5; color: #22543d; }
+    .status-completed { background: #c6f6d5; color: #22543d; }
+
+    .upload-btn {
+        background: #48bb78;
+        color: white;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.75rem;
+    }
+
+    .upload-btn:hover {
+        background: #38a169;
+    }
+
+    .file-list {
+        margin-top: 0.5rem;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        padding: 4px 0;
+    }
+
+    .file-item a {
+        color: #667eea;
+        text-decoration: none;
+    }
+
+    .file-item a:hover {
+        text-decoration: underline;
+    }
+
+    .delete-file {
+        color: #f56565;
+        cursor: pointer;
+        font-size: 0.7rem;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .close-modal {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .job-form {
+            grid-template-columns: 1fr;
+        }
+        .tasks-table {
+            font-size: 0.8rem;
+        }
+        .members-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="team-work-wrapper">
+    <div class="team-container">
+        <div class="team-header">
+            <h1><i class="fas fa-users"></i> Team Work</h1>
+            <p>Assign jobs to team members and track progress with file uploads</p>
+        </div>
+
+        <!-- Team Members -->
+        <div class="members-grid" id="membersGrid">
+            <div class="member-card" data-member="A">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member A</h3>
+                <div class="member-role">Team Lead</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="a-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="a-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+            <div class="member-card" data-member="B">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member B</h3>
+                <div class="member-role">Developer</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="b-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="b-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+            <div class="member-card" data-member="C">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member C</h3>
+                <div class="member-role">Designer</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="c-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="c-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+            <div class="member-card" data-member="D">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member D</h3>
+                <div class="member-role">Tester</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="d-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="d-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+            <div class="member-card" data-member="E">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member E</h3>
+                <div class="member-role">Analyst</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="e-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="e-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+            <div class="member-card" data-member="F">
+                <div class="member-avatar"><i class="fas fa-user-circle"></i></div>
+                <h3>Member F</h3>
+                <div class="member-role">Support</div>
+                <div class="member-stats">
+                    <div class="stat-badge"><div class="stat-number" id="f-assigned">0</div><div class="stat-label">Assigned</div></div>
+                    <div class="stat-badge"><div class="stat-number" id="f-completed">0</div><div class="stat-label">Completed</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Assignment Section -->
+        <div class="job-section">
+            <div class="section-title">
+                <i class="fas fa-tasks"></i> Assign New Job
+            </div>
+            <div class="job-form">
+                <div class="form-group">
+                    <label>From (Assigner)</label>
+                    <select id="assigner">
+                        <option value="A">Member A</option>
+                        <option value="B">Member B</option>
+                        <option value="C">Member C</option>
+                        <option value="D">Member D</option>
+                        <option value="E">Member E</option>
+                        <option value="F">Member F</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>To (Assignee)</label>
+                    <select id="assignee">
+                        <option value="B">Member B</option>
+                        <option value="C">Member C</option>
+                        <option value="D">Member D</option>
+                        <option value="E">Member E</option>
+                        <option value="F">Member F</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Job Description</label>
+                    <input type="text" id="jobDescription" placeholder="Enter job details..." />
+                </div>
+                <button class="assign-btn" onclick="assignJob()">
+                    <i class="fas fa-paper-plane"></i> Assign Job
+                </button>
+            </div>
+        </div>
+
+        <!-- Tasks List Section -->
+        <div class="tasks-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> All Tasks
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All Tasks</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="my-tasks">My Tasks</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="tasks-table">
+                    <thead>
+                        <tr><th>ID</th><th>From</th><th>To</th><th>Job Description</th><th>Assigned Date</th><th>Status</th><th>Upload File</th><th>Files</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="tasksTableBody">
+                        <tr><td colspan="9" style="text-align: center;">No tasks assigned yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Modal -->
+<div id="uploadModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Upload File</h3>
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+        </div>
+        <input type="hidden" id="uploadTaskId" />
+        <div class="form-group">
+            <label>Select File</label>
+            <input type="file" id="uploadFile" />
+        </div>
+        <div class="form-group">
+            <label>Description (Optional)</label>
+            <input type="text" id="fileDescription" placeholder="File description..." />
+        </div>
+        <button class="assign-btn" onclick="uploadFile()" style="width: 100%; margin-top: 1rem;">
+            <i class="fas fa-upload"></i> Upload
+        </button>
+    </div>
+</div>
+
+<script>
+    let tasks = [];
+    let taskIdCounter = 1;
+    let currentFilter = 'all';
+    let currentUser = 'A'; // Current logged in user (Member A)
+
+    // Load tasks from localStorage
+    function loadTasks() {
+        const saved = localStorage.getItem('teamTasks');
+        if (saved) {
+            tasks = JSON.parse(saved);
+            taskIdCounter = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+        }
+        renderTasks();
+        updateStats();
+    }
+
+    // Save tasks to localStorage
+    function saveTasks() {
+        localStorage.setItem('teamTasks', JSON.stringify(tasks));
+    }
+
+    // Assign new job
+    function assignJob() {
+        const assigner = document.getElementById('assigner').value;
+        const assignee = document.getElementById('assignee').value;
+        const description = document.getElementById('jobDescription').value.trim();
+
+        if (!description) {
+            alert('Please enter job description');
+            return;
+        }
+
+        const newTask = {
+            id: taskIdCounter++,
+            from: assigner,
+            to: assignee,
+            description: description,
+            assignedDate: new Date().toLocaleString(),
+            status: 'pending',
+            files: [],
+            completedDate: null
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        renderTasks();
+        updateStats();
+
+        document.getElementById('jobDescription').value = '';
+
+        alert(`Job assigned to Member ${assignee}`);
+    }
+
+    // Complete task
+    function completeTask(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task && task.status === 'pending') {
+            task.status = 'completed';
+            task.completedDate = new Date().toLocaleString();
+            saveTasks();
+            renderTasks();
+            updateStats();
+            alert('Task marked as completed!');
+        }
+    }
+
+    // Open upload modal
+    function openUploadModal(taskId) {
+        document.getElementById('uploadTaskId').value = taskId;
+        document.getElementById('uploadFile').value = '';
+        document.getElementById('fileDescription').value = '';
+        document.getElementById('uploadModal').style.display = 'flex';
+    }
+
+    // Close modal
+    function closeModal() {
+        document.getElementById('uploadModal').style.display = 'none';
+    }
+
+    // Upload file
+    function uploadFile() {
+        const taskId = parseInt(document.getElementById('uploadTaskId').value);
+        const fileInput = document.getElementById('uploadFile');
+        const description = document.getElementById('fileDescription').value.trim();
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+            alert('Please select a file');
+            return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const fileData = {
+                id: Date.now(),
+                name: file.name,
+                size: (file.size / 1024).toFixed(2) + ' KB',
+                type: file.type,
+                description: description,
+                uploadedDate: new Date().toLocaleString(),
+                data: e.target.result
+            };
+
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                if (!task.files) task.files = [];
+                task.files.push(fileData);
+                saveTasks();
+                renderTasks();
+                closeModal();
+                alert('File uploaded successfully!');
+            }
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    // Download file
+    function downloadFile(fileData) {
+        const link = document.createElement('a');
+        link.download = fileData.name;
+        link.href = fileData.data;
+        link.click();
+    }
+
+    // Delete file
+    function deleteFile(taskId, fileId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task && task.files) {
+            task.files = task.files.filter(f => f.id !== fileId);
+            saveTasks();
+            renderTasks();
+            alert('File deleted successfully!');
+        }
+    }
+
+    // Update member statistics
+    function updateStats() {
+        const members = ['A', 'B', 'C', 'D', 'E', 'F'];
+        members.forEach(member => {
+            const assigned = tasks.filter(t => t.to === member).length;
+            const completed = tasks.filter(t => t.to === member && t.status === 'completed').length;
+            document.getElementById(`${member.toLowerCase()}-assigned`).innerText = assigned;
+            document.getElementById(`${member.toLowerCase()}-completed`).innerText = completed;
+        });
+    }
+
+    // Filter tasks
+    function setFilter(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-filter') === filter) {
+                btn.classList.add('active');
+            }
+        });
+        renderTasks();
+    }
+
+    // Render tasks table
+    function renderTasks() {
+        let filteredTasks = [...tasks];
+
+        if (currentFilter === 'pending') {
+            filteredTasks = filteredTasks.filter(t => t.status === 'pending');
+        } else if (currentFilter === 'completed') {
+            filteredTasks = filteredTasks.filter(t => t.status === 'completed');
+        } else if (currentFilter === 'my-tasks') {
+            filteredTasks = filteredTasks.filter(t => t.to === currentUser);
+        }
+
+        filteredTasks.sort((a, b) => b.id - a.id);
+
+        const tbody = document.getElementById('tasksTableBody');
+
+        if (filteredTasks.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No tasks found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filteredTasks.map(task => `
+            <tr>
+                <td>${task.id}</td>
+                <td>Member ${task.from}</td>
+                <td>Member ${task.to}</td>
+                <td>${task.description}</td>
+                <td>${task.assignedDate}</td>
+                <td>
+                    <span class="status-badge status-${task.status}">
+                        ${task.status === 'pending' ? 'Pending' : 'Completed'}
+                    </span>
+                    ${task.completedDate ? `<br><small>${task.completedDate}</small>` : ''}
+                </td>
+                <td>
+                    ${task.status === 'pending' && task.to === currentUser ?
+                        `<button class="upload-btn" onclick="openUploadModal(${task.id})"><i class="fas fa-upload"></i> Upload</button>` :
+                        task.status === 'pending' ? 'Waiting for upload' : 'Completed'}
+                </td>
+                <td>
+                    ${task.files && task.files.length > 0 ?
+                        `<div class="file-list">
+                            ${task.files.map(file => `
+                                <div class="file-item">
+                                    <i class="fas fa-file"></i>
+                                    <a href="#" onclick="downloadFile(${JSON.stringify(file).replace(/"/g, '&quot;')})">${file.name}</a>
+                                    <small>(${file.size})</small>
+                                    ${task.to === currentUser ? `<span class="delete-file" onclick="deleteFile(${task.id}, ${file.id})"><i class="fas fa-trash"></i></span>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>` :
+                        '<small>No files</small>'}
+                </td>
+                <td>
+                    ${task.status === 'pending' && task.to === currentUser ?
+                        `<button class="upload-btn" onclick="completeTask(${task.id})"><i class="fas fa-check"></i> Complete</button>` :
+                        task.status === 'completed' ? '<i class="fas fa-check-circle" style="color:#48bb78"></i> Done' : ''}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Event listeners
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter')));
+    });
+
+    // Set current user (can be changed based on login)
+    function setCurrentUser(member) {
+        currentUser = member;
+        renderTasks();
+    }
+
+    // Initialize
+    loadTasks();
+</script>

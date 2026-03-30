@@ -1,0 +1,973 @@
+﻿@page
+@model Master_Data_Support.Pages.StoresModel
+@{
+    ViewData["Title"] = "Stores List - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .stores-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+    }
+
+    .stores-container {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .stores-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .stores-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .stores-header p {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .stat-label {
+        color: #718096;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    /* Add Store Form */
+    .form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+
+    .add-btn {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .add-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(72,187,120,0.3);
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        margin-bottom: 0;
+    }
+
+    .filter-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+
+    .filter-group input, .filter-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        background: #667eea;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .reset-btn {
+        background: #718096;
+    }
+
+    .filter-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Excel Upload */
+    .excel-upload {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .excel-upload label {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .excel-upload input {
+        padding: 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .upload-excel-btn {
+        background: #ed8936;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    /* Stores Table */
+    .stores-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .export-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .stores-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+    .stores-table th, .stores-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .stores-table th {
+        background: #f7fafc;
+        font-weight: 600;
+        color: #4a5568;
+        position: sticky;
+        top: 0;
+        cursor: pointer;
+    }
+
+    .stores-table th:hover {
+        background: #e2e8f0;
+    }
+
+    .stores-table tr:hover {
+        background: #f7fafc;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .edit-btn {
+        background: #4299e1;
+        color: white;
+        padding: 4px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.75rem;
+    }
+
+    .delete-btn {
+        background: #f56565;
+        color: white;
+        padding: 4px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.75rem;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .page-btn {
+        padding: 8px 12px;
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .page-btn.active {
+        background: #667eea;
+        color: white;
+        border-color: transparent;
+    }
+
+    .page-btn:hover:not(.active) {
+        background: #e2e8f0;
+    }
+
+    .search-box {
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        width: 250px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .close-modal {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        .stores-table {
+            font-size: 0.7rem;
+        }
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="stores-wrapper">
+    <div class="stores-container">
+        <div class="stores-header">
+            <h1><i class="fas fa-store"></i> Stores List Management</h1>
+            <p>Manage store information, filter, and export data</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalStores">0</div>
+                <div class="stat-label">Total Stores</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalRegions">0</div>
+                <div class="stat-label">Regions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEP">0</div>
+                <div class="stat-label">EP Stores</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalCP">0</div>
+                <div class="stat-label">CP Stores</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalWP">0</div>
+                <div class="stat-label">WP Stores</div>
+            </div>
+        </div>
+
+        <!-- Add Store Form -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-plus-circle"></i> Add New Store
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>SITE *</label>
+                    <input type="text" id="site" placeholder="e.g., D199" />
+                </div>
+                <div class="form-group">
+                    <label>NAME *</label>
+                    <input type="text" id="name" placeholder="e.g., D199" />
+                </div>
+                <div class="form-group">
+                    <label>REGION *</label>
+                    <select id="region">
+                        <option value="">Select Region</option>
+                        <option value="DAMMAM & KHOBAR">DAMMAM & KHOBAR</option>
+                        <option value="RIYADH">RIYADH</option>
+                        <option value="JEDDAH">JEDDAH</option>
+                        <option value="DHAHRAN">DHAHRAN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>REGION NAME</label>
+                    <input type="text" id="regionName" placeholder="e.g., D199 - DAMMAM DC" />
+                </div>
+                <div class="form-group">
+                    <label>Promo Condition</label>
+                    <select id="promoCondition">
+                        <option value="">None</option>
+                        <option value="Advertised">Advertised</option>
+                        <option value="Non-Advertised">Non-Advertised</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PROMO SITES</label>
+                    <input type="text" id="promoSites" placeholder="e.g., E_200" />
+                </div>
+                <div class="form-group">
+                    <label>CP/EP/WP</label>
+                    <select id="storeType">
+                        <option value="">Select Type</option>
+                        <option value="CP">CP</option>
+                        <option value="EP">EP</option>
+                        <option value="WP">WP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Produce Excep Sites</label>
+                    <input type="text" id="produceExcep" placeholder="Produce Exception Sites" />
+                </div>
+                <div class="form-group">
+                    <label>Promotion site</label>
+                    <input type="text" id="promotionSite" placeholder="Promotion Site" />
+                </div>
+                <div class="form-group">
+                    <label>Flyer Stores</label>
+                    <input type="text" id="flyerStores" placeholder="Flyer Stores" />
+                </div>
+            </div>
+            <button class="add-btn" onclick="addStore()">
+                <i class="fas fa-save"></i> Add Store
+            </button>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> Filter Stores
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="searchInput" placeholder="Search by SITE or NAME..." class="search-box" />
+                </div>
+                <div class="filter-group">
+                    <label>Region</label>
+                    <select id="filterRegion">
+                        <option value="">All Regions</option>
+                        <option value="DAMMAM & KHOBAR">DAMMAM & KHOBAR</option>
+                        <option value="RIYADH">RIYADH</option>
+                        <option value="JEDDAH">JEDDAH</option>
+                        <option value="DHAHRAN">DHAHRAN</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Store Type (CP/EP/WP)</label>
+                    <select id="filterType">
+                        <option value="">All Types</option>
+                        <option value="CP">CP</option>
+                        <option value="EP">EP</option>
+                        <option value="WP">WP</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Promo Condition</label>
+                    <select id="filterPromo">
+                        <option value="">All</option>
+                        <option value="Advertised">Advertised</option>
+                        <option value="Non-Advertised">Non-Advertised</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <div class="filter-buttons">
+                        <button class="filter-btn" onclick="applyFilters()">Apply Filter</button>
+                        <button class="filter-btn reset-btn" onclick="resetFilters()">Reset</button>
+                    </div>
+                </div>
+            </div>
+            <div class="excel-upload">
+                <label><i class="fas fa-file-excel"></i> Bulk Upload:</label>
+                <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+                <button class="upload-excel-btn" onclick="uploadExcel()">Upload Excel</button>
+                <span style="font-size: 0.8rem; color: #718096;">Format: SITE, NAME, REGION, REGION NAME, Promo Condition, PROMO SITES, CP/EP/WP, Produce Excep Sites, Promotion site, Flyer Stores</span>
+            </div>
+        </div>
+
+        <!-- Stores Table -->
+        <div class="stores-section">
+            <div class="table-header">
+                <div class="section-title">
+                    <i class="fas fa-list"></i> Stores List
+                </div>
+                <button class="export-btn" onclick="exportToExcel()">
+                    <i class="fas fa-download"></i> Export to Excel
+                </button>
+            </div>
+            <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+                <table class="stores-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortBy('site')">SITE <i class="fas fa-sort"></i></th>
+                            <th onclick="sortBy('name')">NAME <i class="fas fa-sort"></i></th>
+                            <th onclick="sortBy('region')">REGION <i class="fas fa-sort"></i></th>
+                            <th>REGION NAME</th>
+                            <th>Promo Condition</th>
+                            <th>PROMO SITES</th>
+                            <th>CP/EP/WP</th>
+                            <th>Produce Excep Sites</th>
+                            <th>Promotion site</th>
+                            <th>Flyer Stores</th>
+                            <th>Actions</th>
+                    </thead>
+                    <tbody id="storesTableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Store</h3>
+            <span class="close-modal" onclick="closeEditModal()">&times;</span>
+        </div>
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+            <div class="form-group">
+                <label>SITE</label>
+                <input type="text" id="editSite" />
+            </div>
+            <div class="form-group">
+                <label>NAME</label>
+                <input type="text" id="editName" />
+            </div>
+            <div class="form-group">
+                <label>REGION</label>
+                <select id="editRegion">
+                    <option value="DAMMAM & KHOBAR">DAMMAM & KHOBAR</option>
+                    <option value="RIYADH">RIYADH</option>
+                    <option value="JEDDAH">JEDDAH</option>
+                    <option value="DHAHRAN">DHAHRAN</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>REGION NAME</label>
+                <input type="text" id="editRegionName" />
+            </div>
+            <div class="form-group">
+                <label>Promo Condition</label>
+                <select id="editPromoCondition">
+                    <option value="">None</option>
+                    <option value="Advertised">Advertised</option>
+                    <option value="Non-Advertised">Non-Advertised</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>PROMO SITES</label>
+                <input type="text" id="editPromoSites" />
+            </div>
+            <div class="form-group">
+                <label>CP/EP/WP</label>
+                <select id="editStoreType">
+                    <option value="CP">CP</option>
+                    <option value="EP">EP</option>
+                    <option value="WP">WP</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Produce Excep Sites</label>
+                <input type="text" id="editProduceExcep" />
+            </div>
+            <div class="form-group">
+                <label>Promotion site</label>
+                <input type="text" id="editPromotionSite" />
+            </div>
+            <div class="form-group">
+                <label>Flyer Stores</label>
+                <input type="text" id="editFlyerStores" />
+            </div>
+        </div>
+        <button class="add-btn" onclick="updateStore()" style="width: 100%;">Update Store</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    let stores = [];
+    let filteredStores = [];
+    let currentPage = 1;
+    const itemsPerPage = 20;
+    let sortField = 'site';
+    let sortDirection = 'asc';
+
+    // Sample data
+    const sampleStores = [
+        { id: 1, site: "D199", name: "D199", region: "DAMMAM & KHOBAR", regionName: "D199 - DAMMAM DC", promoCondition: "", promoSites: "", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 2, site: "D299", name: "RIYADH WAREHOUSE", region: "RIYADH", regionName: "D299 - RIYADH WAREHOUSE", promoCondition: "", promoSites: "", storeType: "CP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 3, site: "D399", name: "PORT DC DAMMAM", region: "DAMMAM & KHOBAR", regionName: "D399 - PORT DC DAMMAM", promoCondition: "", promoSites: "", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 4, site: "D499", name: "D499", region: "DAMMAM & KHOBAR", regionName: "D499 - DAMMAM DC", promoCondition: "", promoSites: "", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 5, site: "D500", name: "JEDDAH WAREHOUSE", region: "JEDDAH", regionName: "D500 - KAEC JEDDAH", promoCondition: "", promoSites: "", storeType: "WP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 6, site: "D599", name: "DAMMAM DC MENA", region: "DAMMAM & KHOBAR", regionName: "D599 - DAMMAM DC-MENA PORT ROAD", promoCondition: "", promoSites: "", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 7, site: "D699", name: "DAMMAM DC MENA", region: "DAMMAM & KHOBAR", regionName: "D699 - DAMMAM DC-MENA PORT ROAD", promoCondition: "", promoSites: "", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 8, site: "D799", name: "SULAI - DC", region: "RIYADH", regionName: "D799 - SULAI - RIYADH", promoCondition: "", promoSites: "", storeType: "CP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 9, site: "D899", name: "JEDDAH WAREHOUSE", region: "JEDDAH", regionName: "D899 - KAEC JEDDAH", promoCondition: "", promoSites: "", storeType: "WP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 10, site: "E200", name: "KHURAIS ROAD", region: "RIYADH", regionName: "E200 - KHURAIS ROAD RIYADH", promoCondition: "Advertised", promoSites: "E_200", storeType: "CP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 11, site: "E201", name: "KAFD", region: "RIYADH", regionName: "E201 - TAMIMI MARKETS MINI", promoCondition: "", promoSites: "E_201", storeType: "CP", produceExcep: "", promotionSite: "", flyerStores: "" },
+        { id: 12, site: "E202", name: "DHAHRAN", region: "DHAHRAN", regionName: "E202 - SARAH VILLAGE COMPOUND, DHAHRAN", promoCondition: "Advertised", promoSites: "E_202", storeType: "EP", produceExcep: "", promotionSite: "", flyerStores: "" }
+    ];
+
+    // Load stores from localStorage
+    function loadStores() {
+        const saved = localStorage.getItem('storesList');
+        if (saved) {
+            stores = JSON.parse(saved);
+        } else {
+            stores = sampleStores;
+            saveStores();
+        }
+        applyFilters();
+        updateStats();
+    }
+
+    function saveStores() {
+        localStorage.setItem('storesList', JSON.stringify(stores));
+    }
+
+    function updateStats() {
+        const regions = [...new Set(stores.map(s => s.region))];
+        const epCount = stores.filter(s => s.storeType === 'EP').length;
+        const cpCount = stores.filter(s => s.storeType === 'CP').length;
+        const wpCount = stores.filter(s => s.storeType === 'WP').length;
+
+        document.getElementById('totalStores').innerText = stores.length;
+        document.getElementById('totalRegions').innerText = regions.length;
+        document.getElementById('totalEP').innerText = epCount;
+        document.getElementById('totalCP').innerText = cpCount;
+        document.getElementById('totalWP').innerText = wpCount;
+    }
+
+    function addStore() {
+        const newStore = {
+            id: Date.now(),
+            site: document.getElementById('site').value.trim(),
+            name: document.getElementById('name').value.trim(),
+            region: document.getElementById('region').value,
+            regionName: document.getElementById('regionName').value.trim(),
+            promoCondition: document.getElementById('promoCondition').value,
+            promoSites: document.getElementById('promoSites').value.trim(),
+            storeType: document.getElementById('storeType').value,
+            produceExcep: document.getElementById('produceExcep').value.trim(),
+            promotionSite: document.getElementById('promotionSite').value.trim(),
+            flyerStores: document.getElementById('flyerStores').value.trim()
+        };
+
+        if (!newStore.site || !newStore.name || !newStore.region || !newStore.storeType) {
+            alert('Please fill required fields: SITE, NAME, REGION, and CP/EP/WP');
+            return;
+        }
+
+        stores.push(newStore);
+        saveStores();
+        applyFilters();
+        updateStats();
+
+        // Clear form
+        document.getElementById('site').value = '';
+        document.getElementById('name').value = '';
+        document.getElementById('region').value = '';
+        document.getElementById('regionName').value = '';
+        document.getElementById('promoCondition').value = '';
+        document.getElementById('promoSites').value = '';
+        document.getElementById('storeType').value = '';
+        document.getElementById('produceExcep').value = '';
+        document.getElementById('promotionSite').value = '';
+        document.getElementById('flyerStores').value = '';
+
+        alert('Store added successfully!');
+    }
+
+    function editStore(id) {
+        const store = stores.find(s => s.id === id);
+        if (store) {
+            document.getElementById('editId').value = store.id;
+            document.getElementById('editSite').value = store.site;
+            document.getElementById('editName').value = store.name;
+            document.getElementById('editRegion').value = store.region;
+            document.getElementById('editRegionName').value = store.regionName;
+            document.getElementById('editPromoCondition').value = store.promoCondition;
+            document.getElementById('editPromoSites').value = store.promoSites;
+            document.getElementById('editStoreType').value = store.storeType;
+            document.getElementById('editProduceExcep').value = store.produceExcep || '';
+            document.getElementById('editPromotionSite').value = store.promotionSite || '';
+            document.getElementById('editFlyerStores').value = store.flyerStores || '';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+    }
+
+    function updateStore() {
+        const id = parseInt(document.getElementById('editId').value);
+        const index = stores.findIndex(s => s.id === id);
+
+        if (index !== -1) {
+            stores[index] = {
+                id: id,
+                site: document.getElementById('editSite').value.trim(),
+                name: document.getElementById('editName').value.trim(),
+                region: document.getElementById('editRegion').value,
+                regionName: document.getElementById('editRegionName').value.trim(),
+                promoCondition: document.getElementById('editPromoCondition').value,
+                promoSites: document.getElementById('editPromoSites').value.trim(),
+                storeType: document.getElementById('editStoreType').value,
+                produceExcep: document.getElementById('editProduceExcep').value.trim(),
+                promotionSite: document.getElementById('editPromotionSite').value.trim(),
+                flyerStores: document.getElementById('editFlyerStores').value.trim()
+            };
+            saveStores();
+            applyFilters();
+            updateStats();
+            closeEditModal();
+            alert('Store updated successfully!');
+        }
+    }
+
+    function deleteStore(id) {
+        if (confirm('Are you sure you want to delete this store?')) {
+            stores = stores.filter(s => s.id !== id);
+            saveStores();
+            applyFilters();
+            updateStats();
+        }
+    }
+
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const regionFilter = document.getElementById('filterRegion').value;
+        const typeFilter = document.getElementById('filterType').value;
+        const promoFilter = document.getElementById('filterPromo').value;
+
+        filteredStores = stores.filter(store => {
+            const matchesSearch = searchTerm === '' ||
+                store.site.toLowerCase().includes(searchTerm) ||
+                store.name.toLowerCase().includes(searchTerm);
+            const matchesRegion = regionFilter === '' || store.region === regionFilter;
+            const matchesType = typeFilter === '' || store.storeType === typeFilter;
+            const matchesPromo = promoFilter === '' || store.promoCondition === promoFilter;
+            return matchesSearch && matchesRegion && matchesType && matchesPromo;
+        });
+
+        // Sort
+        filteredStores.sort((a, b) => {
+            let aVal = a[sortField] || '';
+            let bVal = b[sortField] || '';
+            if (sortDirection === 'asc') {
+                return aVal > bVal ? 1 : -1;
+            } else {
+                return aVal < bVal ? 1 : -1;
+            }
+        });
+
+        currentPage = 1;
+        renderTable();
+        renderPagination();
+    }
+
+    function sortBy(field) {
+        if (sortField === field) {
+            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortField = field;
+            sortDirection = 'asc';
+        }
+        applyFilters();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('storesTableBody');
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const pageStores = filteredStores.slice(start, end);
+
+        if (pageStores.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">No stores found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = pageStores.map(store => `
+            <tr>
+                <td><strong>${escapeHtml(store.site)}</strong></td>
+                <td>${escapeHtml(store.name)}</td>
+                <td>${escapeHtml(store.region)}</td>
+                <td>${escapeHtml(store.regionName)}</td>
+                <td>${store.promoCondition || '-'}</td>
+                <td>${store.promoSites || '-'}</td>
+                <td><span style="background: ${store.storeType === 'CP' ? '#c6f6d5' : store.storeType === 'EP' ? '#feebc8' : '#bee3f8'}; padding: 2px 8px; border-radius: 12px;">${store.storeType}</span></td>
+                <td>${store.produceExcep || '-'}</td>
+                <td>${store.promotionSite || '-'}</td>
+                <td>${store.flyerStores || '-'}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="edit-btn" onclick="editStore(${store.id})"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="delete-btn" onclick="deleteStore(${store.id})"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(filteredStores.length / itemsPerPage);
+        const paginationDiv = document.getElementById('pagination');
+
+        if (totalPages <= 1) {
+            paginationDiv.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+        for (let i = 1; i <= totalPages; i++) {
+            html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        }
+        paginationDiv.innerHTML = html;
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        renderTable();
+        renderPagination();
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterRegion').value = '';
+        document.getElementById('filterType').value = '';
+        document.getElementById('filterPromo').value = '';
+        applyFilters();
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function exportToExcel() {
+        const exportData = filteredStores.map(store => ({
+            'SITE': store.site,
+            'NAME': store.name,
+            'REGION': store.region,
+            'REGION NAME': store.regionName,
+            'Promo Condition': store.promoCondition || '',
+            'PROMO SITES': store.promoSites || '',
+            'CP/EP/WP': store.storeType,
+            'Produce Excep Sites': store.produceExcep || '',
+            'Promotion site': store.promotionSite || '',
+            'Flyer Stores': store.flyerStores || ''
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Stores List');
+        XLSX.writeFile(wb, `Stores_List_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+    }
+
+    function uploadExcel() {
+        const fileInput = document.getElementById('excelFile');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert('Please select an Excel file');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+            let addedCount = 0;
+            jsonData.forEach(row => {
+                if (row.SITE && row.NAME && row.REGION && row['CP/EP/WP']) {
+                    const newStore = {
+                        id: Date.now() + addedCount,
+                        site: row.SITE.toString(),
+                        name: row.NAME.toString(),
+                        region: row.REGION.toString(),
+                        regionName: row['REGION NAME'] || '',
+                        promoCondition: row['Promo Condition'] || '',
+                        promoSites: row['PROMO SITES'] || '',
+                        storeType: row['CP/EP/WP'].toString(),
+                        produceExcep: row['Produce Excep Sites'] || '',
+                        promotionSite: row['Promotion site'] || '',
+                        flyerStores: row['Flyer Stores'] || ''
+                    };
+                    stores.push(newStore);
+                    addedCount++;
+                }
+            });
+
+            saveStores();
+            applyFilters();
+            updateStats();
+            alert(`Added ${addedCount} stores successfully!`);
+            fileInput.value = '';
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Initialize
+    loadStores();
+</script>

@@ -1,0 +1,568 @@
+﻿@page
+@model Master_Data_Support.Pages.VacationPlanModel
+@{
+    ViewData["Title"] = "Vacation Plan - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .vacation-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        padding: 2rem;
+    }
+
+    .vacation-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .vacation-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .vacation-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .vacation-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    /* Team Members Grid */
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .member-vacation-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .member-vacation-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .member-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .member-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .member-avatar i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .member-info h3 {
+        font-size: 1.2rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .member-role {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+
+    .vacation-days {
+        background: #f7fafc;
+        padding: 0.8rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .days-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #48bb78;
+    }
+
+    .days-label {
+        font-size: 0.8rem;
+        color: #718096;
+    }
+
+    .vacation-list {
+        margin-top: 1rem;
+    }
+
+    .vacation-item {
+        background: #fef5e7;
+        padding: 0.5rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .vacation-date {
+        color: #744210;
+    }
+
+    .delete-vacation {
+        color: #f56565;
+        cursor: pointer;
+    }
+
+    .add-vacation-form {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .add-vacation-form input {
+        flex: 1;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.85rem;
+    }
+
+    .add-btn {
+        background: #48bb78;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    /* Calendar Section */
+    .calendar-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-top: 2rem;
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .calendar-nav {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .calendar-nav button {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        text-align: center;
+    }
+
+    .calendar-day-header {
+        padding: 10px;
+        font-weight: 600;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+
+    .calendar-day {
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        min-height: 80px;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .calendar-day:hover {
+        background: #fef5e7;
+        transform: scale(1.02);
+    }
+
+    .calendar-day.has-vacation {
+        background: #c6f6d5;
+        border-color: #48bb78;
+    }
+
+    .day-number {
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .vacation-badge {
+        background: #48bb78;
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 4px;
+        border-radius: 4px;
+        margin-top: 4px;
+        display: inline-block;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 400px;
+        width: 90%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .close-modal {
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .team-grid {
+            grid-template-columns: 1fr;
+        }
+        .calendar-grid {
+            font-size: 0.7rem;
+        }
+        .calendar-day {
+            min-height: 60px;
+        }
+    }
+</style>
+
+<div class="vacation-wrapper">
+    <div class="vacation-container">
+        <div class="vacation-header">
+            <h1><i class="fas fa-umbrella-beach"></i> Vacation Plan</h1>
+            <p>Plan and manage team vacations</p>
+        </div>
+
+        <!-- Team Members Vacation Cards -->
+        <div class="team-grid" id="teamVacationGrid"></div>
+
+        <!-- Calendar View -->
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h3><i class="fas fa-calendar-alt"></i> <span id="currentMonthYear"></span></h3>
+                <div class="calendar-nav">
+                    <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i> Prev</button>
+                    <button onclick="changeMonth(1)">Next <i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Vacation Modal -->
+<div id="vacationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Vacation</h3>
+            <span class="close-modal" onclick="closeVacationModal()">&times;</span>
+        </div>
+        <input type="hidden" id="selectedMember" />
+        <input type="hidden" id="selectedDate" />
+        <div class="form-group">
+            <label>Member</label>
+            <input type="text" id="modalMemberName" readonly style="background: #f7fafc;" />
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="modalDate" readonly style="background: #f7fafc;" />
+        </div>
+        <div class="form-group">
+            <label>Reason (Optional)</label>
+            <input type="text" id="vacationReason" placeholder="e.g., Annual leave, Sick leave..." />
+        </div>
+        <button class="add-btn" onclick="addVacation()" style="width: 100%; margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add Vacation
+        </button>
+    </div>
+</div>
+
+<script>
+    let vacations = [];
+    let currentDate = new Date();
+    let currentYear = currentDate.getFullYear();
+    let currentMonth = currentDate.getMonth();
+
+    const members = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const memberRoles = {
+        'A': 'Team Lead',
+        'B': 'Developer',
+        'C': 'Designer',
+        'D': 'Tester',
+        'E': 'Analyst',
+        'F': 'Support'
+    };
+
+    // Load vacations from localStorage
+    function loadVacations() {
+        const saved = localStorage.getItem('vacations');
+        if (saved) {
+            vacations = JSON.parse(saved);
+        }
+        renderTeamCards();
+        renderCalendar();
+    }
+
+    // Save vacations to localStorage
+    function saveVacations() {
+        localStorage.setItem('vacations', JSON.stringify(vacations));
+    }
+
+    // Get vacations for a specific member
+    function getMemberVacations(member) {
+        return vacations.filter(v => v.member === member);
+    }
+
+    // Get vacation count for a member
+    function getVacationCount(member) {
+        return getMemberVacations(member).length;
+    }
+
+    // Check if a specific date has vacation
+    function hasVacationOnDate(member, dateStr) {
+        return vacations.some(v => v.member === member && v.date === dateStr);
+    }
+
+    // Get all vacations on a specific date
+    function getVacationsOnDate(dateStr) {
+        return vacations.filter(v => v.date === dateStr);
+    }
+
+    // Render team cards
+    function renderTeamCards() {
+        const grid = document.getElementById('teamVacationGrid');
+        grid.innerHTML = members.map(member => {
+            const memberVacations = getMemberVacations(member);
+            const vacationCount = memberVacations.length;
+
+            return `
+                <div class="member-vacation-card">
+                    <div class="member-header">
+                        <div class="member-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="member-info">
+                            <h3>Member ${member}</h3>
+                            <div class="member-role">${memberRoles[member]}</div>
+                        </div>
+                    </div>
+                    <div class="vacation-days">
+                        <div class="days-number">${vacationCount}</div>
+                        <div class="days-label">Vacation Days Taken</div>
+                    </div>
+                    <div class="vacation-list" id="vacation-list-${member}">
+                        ${memberVacations.length > 0 ? memberVacations.map(v => `
+                            <div class="vacation-item">
+                                <div class="vacation-date">
+                                    <i class="fas fa-calendar-day"></i> ${v.date}
+                                    ${v.reason ? `<br><small>${v.reason}</small>` : ''}
+                                </div>
+                                <span class="delete-vacation" onclick="deleteVacation('${member}', '${v.date}')">
+                                    <i class="fas fa-trash"></i>
+                                </span>
+                            </div>
+                        `).join('') : '<div class="vacation-item" style="background: #f7fafc; text-align: center;">No vacations planned</div>'}
+                    </div>
+                    <div class="add-vacation-form">
+                        <input type="date" id="date-${member}" placeholder="Select date" />
+                        <button class="add-btn" onclick="openVacationModal('${member}')">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Open vacation modal
+    function openVacationModal(member) {
+        const dateInput = document.getElementById(`date-${member}`);
+        const selectedDate = dateInput.value;
+
+        if (!selectedDate) {
+            alert('Please select a date first');
+            return;
+        }
+
+        document.getElementById('selectedMember').value = member;
+        document.getElementById('selectedDate').value = selectedDate;
+        document.getElementById('modalMemberName').value = `Member ${member}`;
+        document.getElementById('modalDate').value = selectedDate;
+        document.getElementById('vacationReason').value = '';
+        document.getElementById('vacationModal').style.display = 'flex';
+    }
+
+    // Add vacation
+    function addVacation() {
+        const member = document.getElementById('selectedMember').value;
+        const date = document.getElementById('selectedDate').value;
+        const reason = document.getElementById('vacationReason').value.trim();
+
+        if (!member || !date) return;
+
+        // Check if already exists
+        if (hasVacationOnDate(member, date)) {
+            alert('Vacation already exists for this date!');
+            closeVacationModal();
+            return;
+        }
+
+        vacations.push({
+            id: Date.now(),
+            member: member,
+            date: date,
+            reason: reason,
+            addedDate: new Date().toLocaleString()
+        });
+
+        saveVacations();
+        renderTeamCards();
+        renderCalendar();
+        closeVacationModal();
+    }
+
+    // Delete vacation
+    function deleteVacation(member, date) {
+        if (confirm(`Remove vacation for Member ${member} on ${date}?`)) {
+            vacations = vacations.filter(v => !(v.member === member && v.date === date));
+            saveVacations();
+            renderTeamCards();
+            renderCalendar();
+        }
+    }
+
+    // Close modal
+    function closeVacationModal() {
+        document.getElementById('vacationModal').style.display = 'none';
+    }
+
+    // Render calendar
+    function renderCalendar() {
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const lastDay = new Date(currentYear, currentMonth + 1, 0);
+        const startDayOfWeek = firstDay.getDay();
+        const daysInMonth = lastDay.getDate();
+
+        document.getElementById('currentMonthYear').innerText = `${firstDay.toLocaleString('default', { month: 'long' })} ${currentYear}`;
+
+        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        let calendarHtml = daysOfWeek.map(day => `<div class="calendar-day-header">${day}</div>`).join('');
+
+        let dayCounter = 1;
+        let totalCells = 42;
+
+        for (let i = 0; i < totalCells; i++) {
+            if (i < startDayOfWeek || dayCounter > daysInMonth) {
+                calendarHtml += `<div class="calendar-day" style="background: #f7fafc;"></div>`;
+            } else {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dayCounter).padStart(2, '0')}`;
+                const vacationsOnDate = getVacationsOnDate(dateStr);
+                const hasVacation = vacationsOnDate.length > 0;
+
+                calendarHtml += `
+                    <div class="calendar-day ${hasVacation ? 'has-vacation' : ''}" onclick="openDateModal('${dateStr}')">
+                        <div class="day-number">${dayCounter}</div>
+                        ${vacationsOnDate.map(v => `<div class="vacation-badge">M${v.member}</div>`).join('')}
+                    </div>
+                `;
+                dayCounter++;
+            }
+        }
+
+        document.getElementById('calendarGrid').innerHTML = calendarHtml;
+    }
+
+    // Open date modal to show vacations on selected date
+    function openDateModal(dateStr) {
+        const vacationsOnDate = getVacationsOnDate(dateStr);
+
+        if (vacationsOnDate.length === 0) {
+            alert(`No vacations planned on ${dateStr}`);
+            return;
+        }
+
+        let message = `Vacations on ${dateStr}:\n\n`;
+        vacationsOnDate.forEach(v => {
+            message += `Member ${v.member}${v.reason ? ` - ${v.reason}` : ''}\n`;
+        });
+        alert(message);
+    }
+
+    // Change month
+    function changeMonth(delta) {
+        currentMonth += delta;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        } else if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar();
+    }
+
+    // Initialize
+    loadVacations();
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('vacationModal');
+        if (event.target === modal) {
+            closeVacationModal();
+        }
+    }
+</script>

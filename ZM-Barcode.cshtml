@@ -1,0 +1,530 @@
+﻿@page
+@model Master_Data_Support.Pages.ZMBarcodeModel
+@{
+    ViewData["Title"] = "ZM Barcode Service - Master Data Support";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZM Barcode Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 8px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+            .nav-link.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .nav-link:not(.active) {
+                color: #4a5568;
+                background: #f7fafc;
+            }
+
+                .nav-link:not(.active):hover {
+                    background: #e2e8f0;
+                }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .page-header p {
+                opacity: 0.95;
+            }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            background: #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+            .upload-area:hover {
+                border-color: #667eea;
+                background: #fef5e7;
+            }
+
+            .upload-area i {
+                font-size: 3rem;
+                color: #667eea;
+                margin-bottom: 1rem;
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                color: #2d3748;
+            }
+
+            .form-group input, .form-group select {
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+            }
+
+                .form-group input:focus, .form-group select:focus {
+                    outline: none;
+                    border-color: #667eea;
+                    box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+                }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+            .generate-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+            }
+
+        .barcode-result {
+            background: #f7fafc;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .barcode-item {
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .barcode-info {
+            flex: 1;
+        }
+
+            .barcode-info strong {
+                color: #2d3748;
+            }
+
+        .download-single-btn {
+            background: #4299e1;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .download-single-btn:hover {
+                background: #3182ce;
+            }
+
+        .download-excel-btn {
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            margin-right: 1rem;
+        }
+
+            .download-excel-btn:hover {
+                background: #38a169;
+            }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 1rem;
+            color: white;
+            text-decoration: none;
+        }
+
+            .back-home:hover {
+                text-decoration: underline;
+            }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @@media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .barcode-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .download-single-btn {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-database"></i> Master Data Support</div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/ZM-Barcode" class="nav-link active">ZM Barcode</a>
+            <a href="/Main-Barcode" class="nav-link">Main Barcode</a>
+            <a href="/Barcode-Check" class="nav-link">Barcode Check</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-qrcode"></i> ZM Barcode Service</h1>
+            <p>Generate ZM format barcodes with check digit calculation using alternating sum method</p>
+        </div>
+
+        <div class="form-card">
+            <div class="upload-area" id="zmUploadArea">
+                <i class="fas fa-file-excel"></i>
+                <h4>Upload Excel File for Batch Processing</h4>
+                <p>Upload Excel with columns: Initial, Article, CheckDigit (optional)</p>
+                <input type="file" id="zmExcelFile" accept=".xlsx, .xls, .csv" style="display: none;">
+                <div class="file-info" id="zmFileInfo"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Or Enter Single ZM Barcode Data</label>
+                <div class="input-group">
+                    <input type="text" id="zmInitial" placeholder="Initial (e.g., 290000)" />
+                    <input type="text" id="zmArticle" placeholder="Article (e.g., 426445)" />
+                    <input type="text" id="zmCheckDigit" placeholder="CheckDigit (optional - auto calculated)" />
+                </div>
+            </div>
+
+            <button class="generate-btn" onclick="generateZMBarcode()">
+                <i class="fas fa-cog"></i> Generate ZM Barcode
+            </button>
+
+            <div id="zmResult" class="barcode-result" style="display: none;">
+                <h4><i class="fas fa-check-circle"></i> Generated ZM Barcodes</h4>
+                <div id="zmBarcodeList"></div>
+                <div class="progress-bar" id="zmProgressBar" style="display: none;"><div class="progress-fill" id="zmProgressFill"></div></div>
+                <div class="button-group">
+                    <button class="download-excel-btn" onclick="downloadAsExcel()" id="downloadExcelBtn" style="display: none;">
+                        <i class="fas fa-file-excel"></i> Download as Excel File
+                    </button>
+                </div>
+            </div>
+        </div>
+        <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+
+    <script>
+        let zmBarcodes = [];
+
+        function calculateZMCheckDigit(initial, article) {
+            const combined = initial.toString() + article.toString();
+            const digits = combined.split('').map(Number);
+            let sum = 0;
+            for (let i = 0; i < digits.length; i++) {
+                if (i % 2 === 0) sum += digits[i] * 1;
+                else sum += digits[i] * 3;
+            }
+            return (10 - (sum % 10)) % 10;
+        }
+
+        function generateZMBarcodeString(initial, article, checkDigit = null) {
+            const check = checkDigit !== null && checkDigit !== '' ? parseInt(checkDigit) : calculateZMCheckDigit(initial, article);
+            const zmBarcode = initial.toString() + article.toString() + check.toString();
+            return {
+                initial: initial,
+                article: article,
+                checkDigit: check,
+                zmBarcode: zmBarcode,
+                formatted: `ZM-${zmBarcode}`
+            };
+        }
+
+        async function generateZMBarcodeImage(barcodeData) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                JsBarcode(canvas, barcodeData.zmBarcode, {
+                    format: "code128",
+                    width: 2,
+                    height: 60,
+                    displayValue: true,
+                    fontSize: 12,
+                    margin: 10
+                });
+                resolve(canvas.toDataURL('image/png'));
+            });
+        }
+
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        resolve(XLSX.utils.sheet_to_json(firstSheet));
+                    } catch (error) { reject(error); }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        document.getElementById('zmUploadArea').addEventListener('click', () => document.getElementById('zmExcelFile').click());
+        document.getElementById('zmExcelFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const fileInfo = document.getElementById('zmFileInfo');
+            fileInfo.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing ${file.name}...`;
+            try {
+                const data = await readExcelFile(file);
+                zmBarcodes = [];
+                for (let row of data) {
+                    const initial = row.Initial || row[0] || row.initial;
+                    const article = row.Article || row[1] || row.article;
+                    const checkDigit = row.CheckDigit || row[2] || row.checkDigit;
+                    if (initial && article) {
+                        zmBarcodes.push(generateZMBarcodeString(initial, article, checkDigit));
+                    }
+                }
+                fileInfo.innerHTML = `<i class="fas fa-check-circle"></i> Loaded ${zmBarcodes.length} records from ${file.name}`;
+                if (zmBarcodes.length > 0) generateZMBarcode();
+            } catch (error) {
+                fileInfo.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${error.message}`;
+            }
+        });
+
+        async function generateZMBarcode() {
+            const initial = document.getElementById('zmInitial').value;
+            const article = document.getElementById('zmArticle').value;
+            const checkDigit = document.getElementById('zmCheckDigit').value;
+
+            if (initial && article && zmBarcodes.length === 0) {
+                zmBarcodes = [generateZMBarcodeString(initial, article, checkDigit)];
+            }
+
+            if (zmBarcodes.length === 0) {
+                alert('Please upload Excel file or enter data to generate barcodes');
+                return;
+            }
+
+            const resultDiv = document.getElementById('zmResult');
+            const barcodeList = document.getElementById('zmBarcodeList');
+            const progressBar = document.getElementById('zmProgressBar');
+            const progressFill = document.getElementById('zmProgressFill');
+
+            resultDiv.style.display = 'block';
+            progressBar.style.display = 'block';
+            barcodeList.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Generating barcodes...</p>';
+
+            for (let i = 0; i < zmBarcodes.length; i++) {
+                zmBarcodes[i].imageData = await generateZMBarcodeImage(zmBarcodes[i]);
+                progressFill.style.width = `${((i + 1) / zmBarcodes.length) * 100}%`;
+            }
+
+            barcodeList.innerHTML = '';
+            for (let i = 0; i < zmBarcodes.length; i++) {
+                const b = zmBarcodes[i];
+                barcodeList.innerHTML += `
+                            <div class="barcode-item">
+                                <div class="barcode-info">
+                                    <strong>Initial:</strong> ${b.initial}<br>
+                                    <strong>Article:</strong> ${b.article}<br>
+                                    <strong>Check Digit:</strong> ${b.checkDigit}<br>
+                                    <strong>ZM Barcode:</strong> ${b.zmBarcode}
+                                </div>
+                                <div>
+                                    <img src="${b.imageData}" alt="Barcode" style="max-width: 200px;"><br>
+                                    <button class="download-single-btn" onclick="downloadSingleBarcode(${i})">
+                                        <i class="fas fa-download"></i> Download PNG
+                                    </button>
+                                </div>
+                            </div>`;
+            }
+            progressBar.style.display = 'none';
+            document.getElementById('downloadExcelBtn').style.display = 'inline-block';
+        }
+
+        function downloadSingleBarcode(index) {
+            const link = document.createElement('a');
+            link.download = `zm-barcode-${zmBarcodes[index].zmBarcode}.png`;
+            link.href = zmBarcodes[index].imageData;
+            link.click();
+        }
+
+        function downloadAsExcel() {
+            // Prepare data for Excel
+            const excelData = zmBarcodes.map(b => ({
+                'Initial': b.initial,
+                'Article': b.article,
+                'Check Digit': b.checkDigit,
+                'ZM Barcode': b.zmBarcode,
+                'Formatted Barcode': b.formatted
+            }));
+
+            // Create worksheet
+            const ws = XLSX.utils.json_to_sheet(excelData);
+
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 15 }, // Initial
+                { wch: 15 }, // Article
+                { wch: 12 }, // Check Digit
+                { wch: 20 }, // ZM Barcode
+                { wch: 25 }  // Formatted Barcode
+            ];
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'ZM Barcodes');
+
+            // Generate Excel file and download
+            XLSX.writeFile(wb, `ZM-Barcodes-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+        }
+    </script>
+</body>
+</html>

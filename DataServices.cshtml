@@ -1,0 +1,353 @@
+﻿@page
+@model Master_Data_Support.Pages.DataServicesModel
+@{
+    ViewData["Title"] = "Data Services - Master Data Support";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    .data-services-wrapper {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        margin-top: -1rem;
+    }
+
+    .services-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Header Section */
+    .services-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        color: white;
+        animation: fadeInDown 0.6s ease;
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .services-header h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .services-header p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+    }
+
+    /* Main Cards Grid */
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .service-card {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+    .card-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .service-card h3 {
+        font-size: 1.6rem;
+        margin-bottom: 1rem;
+        color: #2d3748;
+        font-weight: 700;
+    }
+
+    .service-card p {
+        color: #718096;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin-top: 1rem;
+    }
+
+        .feature-list li {
+            margin: 0.75rem 0;
+            color: #4a5568;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .feature-list li i {
+                width: 20px;
+                font-size: 0.9rem;
+            }
+
+    .zm-icon {
+        color: #667eea;
+    }
+
+    .main-icon {
+        color: #48bb78;
+    }
+
+    .check-icon {
+        color: #ed8936;
+    }
+
+    .card-footer {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-explore {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn-explore:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(102,126,234,0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+    .arrow-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-explore:hover .arrow-icon {
+        transform: translateX(5px);
+    }
+
+    /* Stats Section */
+    .stats-section {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem;
+        margin-top: 2rem;
+        animation: fadeInUp 0.6s ease 0.2s both;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 1rem;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #4a5568;
+        font-size: 0.9rem;
+    }
+
+    @@media (max-width: 768px) {
+        .services-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .services-header h1 {
+            font-size: 2rem;
+        }
+
+        .services-header p {
+            font-size: 1rem;
+        }
+
+        .data-services-wrapper {
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+</style>
+
+<div class="data-services-wrapper">
+    <div class="services-container">
+        <!-- Header -->
+        <div class="services-header">
+            <h1><i class="fas fa-database"></i> Data Services</h1>
+            <p>Comprehensive barcode solutions for your business needs</p>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="services-grid">
+            <!-- ZM Barcode Card -->
+            <a href="/ZM-Barcode" class="service-card">
+                <div class="card-icon">
+                    <i class="fas fa-qrcode zm-icon"></i>
+                </div>
+                <h3>ZM Barcode Service</h3>
+                <p>Generate ZM format barcodes with advanced check digit calculation using alternating sum method (1,3,1,3 pattern).</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle zm-icon"></i> Check digit calculation</li>
+                    <li><i class="fas fa-file-excel zm-icon"></i> Excel batch upload (Initial, Article, CheckDigit)</li>
+                    <li><i class="fas fa-download zm-icon"></i> Individual & bulk download as ZIP</li>
+                    <li><i class="fas fa-calculator zm-icon"></i> Auto check digit generation</li>
+                </ul>
+                <div class="card-footer">
+                    <span style="color: #667eea; font-weight: 600;">ZM Format</span>
+                    <span class="btn-explore">
+                        Open Service <i class="fas fa-arrow-right arrow-icon"></i>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Main Barcode Card -->
+            <a href="/Main-Barcode" class="service-card">
+                <div class="card-icon">
+                    <i class="fas fa-barcode main-icon"></i>
+                </div>
+                <h3>Main Barcode Service</h3>
+                <p>Generate standard barcodes for products, assets, and tracking with multiple format support.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle main-icon"></i> Multiple formats (Code128, EAN-13, UPC-A, ITF-14)</li>
+                    <li><i class="fas fa-file-excel main-icon"></i> Excel batch upload</li>
+                    <li><i class="fas fa-sliders-h main-icon"></i> Adjustable width & height</li>
+                    <li><i class="fas fa-download main-icon"></i> Individual & bulk download</li>
+                </ul>
+                <div class="card-footer">
+                    <span style="color: #48bb78; font-weight: 600;">Multiple Formats</span>
+                    <span class="btn-explore">
+                        Open Service <i class="fas fa-arrow-right arrow-icon"></i>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Barcode Check Card -->
+            <a href="/Barcode-Check" class="service-card">
+                <div class="card-icon">
+                    <i class="fas fa-check-circle check-icon"></i>
+                </div>
+                <h3>Barcode Check Service</h3>
+                <p>Verify and validate barcode authenticity, check digit calculation, and format compliance.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle check-icon"></i> ZM barcode validation with check digit</li>
+                    <li><i class="fas fa-check-circle check-icon"></i> EAN-13 / UPC-A validation</li>
+                    <li><i class="fas fa-file-excel check-icon"></i> Batch verification from Excel</li>
+                    <li><i class="fas fa-chart-line check-icon"></i> Detailed validation results & statistics</li>
+                </ul>
+                <div class="card-footer">
+                    <span style="color: #ed8936; font-weight: 600;">Real-time Validation</span>
+                    <span class="btn-explore">
+                        Open Service <i class="fas fa-arrow-right arrow-icon"></i>
+                    </span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">3+</div>
+                    <div class="stat-label">Barcode Services</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">6+</div>
+                    <div class="stat-label">Barcode Formats</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">Excel</div>
+                    <div class="stat-label">Batch Processing</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">ZIP</div>
+                    <div class="stat-label">Bulk Download</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
